@@ -1,0 +1,186 @@
+#include <expr_tree.h>
+
+expr_node_t* NewExprNode( type_t new_node_type, arg_value new_value, expr_node_t* new_left, expr_node_t* new_right )
+{
+    expr_node_t* new_node = (expr_node_t*) calloc(1, sizeof(expr_node_t));
+    if (new_node == NULL)
+        return NULL;
+
+    new_node->node_type = new_node_type;
+
+    switch (new_node_type)
+    {
+        case OP:
+            new_node->arg.op = new_value.op;
+            break;
+        case VAR:
+            new_node->arg.var = new_value.var;
+            break;
+        case CNST:
+            new_node->arg.cnst = new_value.cnst;
+            break;
+        default:
+            fprintf(stderr, "wtf, incorrect type of node arg\n");
+            assert(0);
+    }
+
+    new_node->left  = new_left;
+    new_node->right = new_right;
+
+    return new_node;
+}
+
+expr_node_t* CopyTree( expr_node_t* node )
+{
+    if (node == NULL)
+        return NULL;
+
+    expr_node_t* copy_node  = NewExprNode(node->node_type, node->arg,
+                              CopyTree(node->left), CopyTree(node->right));
+
+    return copy_node;
+}
+
+void GraphDumpExprTree( expr_node_t* root )
+{
+    assert(root);
+
+    char graph_file_name[70] = {};
+    char time_buffer[20] = {};
+    strcpy(time_buffer, FillTimeForNames());
+
+    #ifdef LOGGING
+    snprintf(graph_file_name, 70, "logs/txt/expr_tree_graphviz_code%s.txt", time_buffer);
+    #else
+    snprintf(graph_file_name, 70, "expr_tree_graphviz_code%s.txt", time_buffer);
+    #endif
+
+    FILE* tree_graph = fopen(graph_file_name, "w");
+    assert(tree_graph);
+
+    fprintf(tree_graph, "digraph\n");
+    fprintf(tree_graph, "{\n");
+    fprintf(tree_graph, "rankdir=UD\n");
+
+    DumpExprNode(root, 1, tree_graph);
+
+    fprintf(tree_graph, "}");
+    fclose(tree_graph);
+
+
+    char command[150] = {};
+
+    #ifdef LOGGING
+    snprintf(command, 150, "dot -Tsvg %s -o logs/img/expr_tree_img%s.svg", graph_file_name, time_buffer);
+    system(command);
+    snprintf(command, 150, "<img src = ../img/expr_tree_img%s.svg>", time_buffer);
+    Log(command);
+    #else
+    snprintf(command, 150, "dot -Tsvg %s -o expr_tree_img%s.svg", graph_file_name, time_buffer);
+    system(command);
+    #endif
+}
+
+int DumpExprNode( expr_node_t* node, size_t rank, FILE* file )
+{
+    if (node == NULL)
+        return 0;
+
+    switch (node->node_type)
+    {
+        case OP:
+            fprintf(file,
+            "{ rank = %zu node%zu [shape = circle; style = filled; fillcolor = \"#00abbb\"; color = \"#006b75\";\n"
+            " label = \"OP  %c \"]; }\n",
+            rank, (size_t)node, node->arg.op);
+            break;
+        case VAR:
+            fprintf(file,
+            "{ rank = %zu node%zu [shape = triangle; style = filled; fillcolor = \"#ff23ed\"; color = \"#b518a8\";\n"
+            " label = \"VAR  %d \"]; }\n",
+            rank, (size_t)node, node->arg.var);
+            break;
+        case CNST:
+            fprintf(file,
+            "{ rank = %zu node%zu [shape = square; style = filled; fillcolor = \"#23ff69\"; color = \"#18b84b\";\n"
+            " label = \"CONST  %lg \"]; }\n",
+            rank, (size_t)node, node->arg.cnst);
+            break;
+        default:
+            fprintf(stderr, "wtf, incorrect type of node arg\n");
+            assert(0);
+    }
+
+    if (DumpExprNode(node->left, rank + 1, file))
+        fprintf(file, "node%zu -> node%zu [color = \"#9d9d9d\", weight = 100]\n", (size_t)node, (size_t)node->left);
+    if (DumpExprNode(node->right, rank + 1, file))
+        fprintf(file, "node%zu -> node%zu [color = \"#9d9d9d\", weight = 100]\n", (size_t)node, (size_t)node->right);
+
+    return 1;
+}
+
+double CalcExprTree( expr_node_t* node, double* var_arr, size_t num_of_var )
+{
+    assert(node);
+
+    double val_left = NAN;
+    double val_right = NAN;
+
+    if (node->left != NULL)
+        val_left  = CalcExprTree(node->left, var_arr, num_of_var);
+    if (node->right != NULL)
+        val_right = CalcExprTree(node->right, var_arr, num_of_var);
+
+    switch (node->node_type)
+    {
+        case CNST:
+            ON_LOG(LOG("%lg", node->arg.cnst))
+            return node->arg.cnst;
+
+        case VAR:
+            if (node->arg.var >= num_of_var)
+            {
+                fprintf(stderr, "incorrect variable\n");
+                assert(0);
+            }
+            ON_LOG(LOG("%lg", var_arr[node->arg.var]))
+            return var_arr[node->arg.var];
+
+        case OP:
+            switch (node->arg.op)
+            {
+                case ADD:
+                    ON_LOG(LOG("%lg", val_left + val_right))
+                    return val_left + val_right;
+                case SUB:
+                    ON_LOG(LOG("%lg", val_left - val_right))
+                    return val_left - val_right;
+                case MUL:
+                    ON_LOG(LOG("%lg", val_left * val_right))
+                    return val_left * val_right;
+                case DIV:
+                    ON_LOG(LOG("%lg", val_left / val_right))
+                    return val_left / val_right;
+                default:
+                    fprintf(stderr, "incorrect operation\n");
+                    assert(0);
+            }
+        default:
+            fprintf(stderr, "wtf, incorrect type of node arg\n");
+            assert(0);
+    }
+
+    fprintf(stderr, "something gone wrong\n");
+    return NAN;
+
+}
+
+void DeleteExprNode( expr_node_t* node )
+{
+    if (node->left != NULL)
+        DeleteExprNode(node->left);
+    if (node->right != NULL)
+        DeleteExprNode(node->right);
+    free(node);
+}
+

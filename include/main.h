@@ -1,0 +1,7 @@
+#ifndef _MAIN_H_
+#define _MAIN_H_
+
+#include <log.h>
+#include <expr_tree.h>
+#include <expr_tree_dsl.h>
+#endif
