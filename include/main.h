@@ -3,5 +3,6 @@
 
 #include <log.h>
 #include <expr_tree.h>
+#include <diff.h>
 #include <expr_tree_dsl.h>
 #endif

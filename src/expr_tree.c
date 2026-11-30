@@ -1,5 +1,12 @@
 #include <expr_tree.h>
 
+const char* var_name_string[] =
+{
+    [X] = "X",
+    [Y] = "Y",
+    [Z] = "Z"
+};
+
 expr_node_t* NewExprNode( type_t new_node_type, arg_value new_value, expr_node_t* new_left, expr_node_t* new_right )
 {
     expr_node_t* new_node = (expr_node_t*) calloc(1, sizeof(expr_node_t));
@@ -90,19 +97,19 @@ int DumpExprNode( expr_node_t* node, size_t rank, FILE* file )
     {
         case OP:
             fprintf(file,
-            "{ rank = %zu node%zu [shape = circle; style = filled; fillcolor = \"#00abbb\"; color = \"#006b75\";\n"
+            "{ rank = %zu node%zu [shape = circle; style = filled; fillcolor = \"#F67280\"; color = \"#F77381\";\n"
             " label = \"OP  %c \"]; }\n",
             rank, (size_t)node, node->arg.op);
             break;
         case VAR:
             fprintf(file,
-            "{ rank = %zu node%zu [shape = triangle; style = filled; fillcolor = \"#ff23ed\"; color = \"#b518a8\";\n"
+            "{ rank = %zu node%zu [shape = triangle; style = filled; fillcolor = \"#ACDEAA\"; color = \"#ADDFAB\";\n"
             " label = \"VAR  %d \"]; }\n",
             rank, (size_t)node, node->arg.var);
             break;
         case CNST:
             fprintf(file,
-            "{ rank = %zu node%zu [shape = square; style = filled; fillcolor = \"#23ff69\"; color = \"#18b84b\";\n"
+            "{ rank = %zu node%zu [shape = square; style = filled; fillcolor = \"#9AB5C1\"; color = \"#9BB6C2\";\n"
             " label = \"CONST  %lg \"]; }\n",
             rank, (size_t)node, node->arg.cnst);
             break;

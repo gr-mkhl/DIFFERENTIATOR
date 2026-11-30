@@ -10,9 +10,12 @@ int main ()
     GraphDumpExprTree(root);
     expr_node_t* copy = CopyTree(root);
     GraphDumpExprTree(copy);
+    expr_node_t* dif = Diff(root, X);
+    GraphDumpExprTree(dif);
     printf("expression value: %lg\n", CalcExprTree(root, var_val, sizeof(var_val) / sizeof(var_val[0])));
     DeleteExprNode(root);
     DeleteExprNode(copy);
+    DeleteExprNode(dif);
     ON_LOG(ENDLOG())
     return 0;
 }

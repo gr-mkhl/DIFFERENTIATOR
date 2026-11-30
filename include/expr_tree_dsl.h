@@ -12,6 +12,10 @@
 #define  _MUL(LEFT, RIGHT)      NewExprNode(OP,   {.op  = MUL}, LEFT, RIGHT)
 #define  _DIV(LEFT, RIGHT)      NewExprNode(OP,   {.op  = DIV}, LEFT, RIGHT)
 
+#define _DL(PTR, VAR) Diff(PTR->left, VAR )
+#define _DR(PTR, VAR) Diff(PTR->right, VAR)
+#define _CL(PTR)      CopyTree(PTR->left )
+#define _CR(PTR)      CopyTree(PTR->right)
 
 
 #endif

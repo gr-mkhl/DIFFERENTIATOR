@@ -4,6 +4,6 @@
 #include <expr_tree.h>
 #include <expr_tree_dsl.h>
 
-expr_node_t* Diff ( expr_node_t* root );
+expr_node_t* Diff ( expr_node_t* root, int var );
 
 #endif

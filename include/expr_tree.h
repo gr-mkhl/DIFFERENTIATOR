@@ -21,10 +21,12 @@ enum type_of_op
     ADD  = '+',
     SUB  = '-',
     MUL  = '*',
-    DIV  = '/',
+    DIV  = '/'
+    /*
     SIN  = 'nis',
     LOG  = 'gol',
     POW  = 'wop'
+    */
 };
 
 enum var_name
@@ -48,6 +50,8 @@ struct expr_node_t
     expr_node_t* left;
     expr_node_t* right;
 };
+
+extern const char* var_name_string[];
 
 expr_node_t* NewExprNode( type_t new_node_type, arg_value new_value, expr_node_t* new_left, expr_node_t* new_right );
 expr_node_t* CopyTree( expr_node_t* node );
