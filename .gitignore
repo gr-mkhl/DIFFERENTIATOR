@@ -1,6 +1,7 @@
 logs/
 build/
-
+*.txt
+*todo
 
 # Prerequisites
 *.d

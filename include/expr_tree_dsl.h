@@ -1,30 +1,36 @@
 #ifndef _EXPR_TREE_DSL_H_
 #define _EXPR_TREE_DSL_H_
 
+#define PI  3.141565359
+#define EXP 2.718281828
+
 // this is dsl for NewExprNode()
 
-#define _CNST(ARG, LEFT, RIGHT) NewExprNode(CNST, {.cnst = ARG}, LEFT, RIGHT)
-#define  _VAR(ARG, LEFT, RIGHT) NewExprNode(VAR,  {.var  = ARG}, LEFT, RIGHT)
-#define  _ADD(LEFT, RIGHT)      NewExprNode(OP,   {.op  = ADD},  LEFT, RIGHT)
-#define  _SUB(LEFT, RIGHT)      NewExprNode(OP,   {.op  = SUB},  LEFT, RIGHT)
-#define  _MUL(LEFT, RIGHT)      NewExprNode(OP,   {.op  = MUL},  LEFT, RIGHT)
-#define  _DIV(LEFT, RIGHT)      NewExprNode(OP,   {.op  = DIV},  LEFT, RIGHT)
-
-
-static inline expr_node_t* _cnst( double arg, expr_node_t* left, expr_node_t* right )
+static inline expr_node_t* _cnst( double arg )
 {
-    return NewExprNode(CNST, {.cnst = arg}, left, right);
+    return NewExprNode(CNST, {.cnst = arg}, NULL, NULL);
 }
 
-static inline expr_node_t* _var( var_name arg, expr_node_t* left, expr_node_t* right )
+static inline expr_node_t* _e()
 {
-    return NewExprNode(VAR, {.var = arg}, left, right);
+    return NewExprNode(CNST, {.cnst = EXP}, NULL, NULL);
+}
+
+static inline expr_node_t* _pi()
+{
+    return NewExprNode(CNST, {.cnst = PI}, NULL, NULL);
+}
+
+static inline expr_node_t* _var( var_name arg )
+{
+    return NewExprNode(VAR, {.var = arg}, NULL, NULL);
 }
 
 static inline expr_node_t* _add( expr_node_t* left, expr_node_t* right )
 {
     return NewExprNode(OP, {.op = ADD}, left, right);
 }
+
 
 static inline expr_node_t* _sub( expr_node_t* left, expr_node_t* right )
 {
@@ -42,6 +48,17 @@ static inline expr_node_t* _div( expr_node_t* left, expr_node_t* right )
     return NewExprNode(OP, {.op = DIV}, left, right);
 }
 
+static inline expr_node_t* _pow( expr_node_t* left, expr_node_t* right )
+{
+    return NewExprNode(OP, {.op = POW}, left, right);
+}
+
+static inline expr_node_t* _log( expr_node_t* left, expr_node_t* right )
+{
+    return NewExprNode(OP, {.op = LOG}, left, right);
+}
+
+
 typedef expr_node_t* (*op_f_dsl) (expr_node_t*, expr_node_t*);
 
 const static op_f_dsl op_f_dsl_arr[] =
@@ -49,12 +66,14 @@ const static op_f_dsl op_f_dsl_arr[] =
     [ADD] = _add,
     [SUB] = _sub,
     [MUL] = _mul,
-    [DIV] = _div
+    [DIV] = _div,
+    [POW] = _pow,
+    [LOG] = _log
 };
 
 // this is dsl for Diff() and CopyTree()
 
-#define _DL(PTR, VAR) Diff(PTR->left, VAR )
+#define _DL(PTR, VAR) Diff(PTR->left,  VAR)
 #define _DR(PTR, VAR) Diff(PTR->right, VAR)
 #define _CL(PTR)      CopyTree(PTR->left )
 #define _CR(PTR)      CopyTree(PTR->right)

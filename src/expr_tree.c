@@ -8,9 +8,7 @@ static const char* op_name_string[] =
     [MUL] = "*",
     [DIV] = "/",
     [POW] = "^",
-    [LN]  = "ln",
-    [SIN] = "sin",
-    [COS] = "cos"
+    [LOG] = "log"
 };
 
 static const char* var_name_string[] =
@@ -170,17 +168,17 @@ double CalcExprTree( expr_node_t* node, double* var_arr, size_t num_of_var )
             switch (node->arg.op)
             {
                 case ADD:
-                    ON_LOG(LOG("%lg", val_left + val_right))
                     return val_left + val_right;
                 case SUB:
-                    ON_LOG(LOG("%lg", val_left - val_right))
                     return val_left - val_right;
                 case MUL:
-                    ON_LOG(LOG("%lg", val_left * val_right))
                     return val_left * val_right;
                 case DIV:
-                    ON_LOG(LOG("%lg", val_left / val_right))
                     return val_left / val_right;
+                case POW:
+                    return pow(val_left, val_right);
+                case LOG:
+                    return log(val_right) / log(val_left);
                 default:
                     fprintf(stderr, "incorrect operation\n");
                     assert(0);
@@ -231,12 +229,15 @@ void FPrintExprTree( expr_node_t* node, FILE* file )
     {
         case CNST:
             fprintf(file, "(%lg", node->arg.cnst);
+            ON_LOG(LOG("const: %lg", node->arg.cnst))
             break;
         case VAR:
             fprintf(file, "(%s", var_name_string[node->arg.var]);
+            ON_LOG(LOG("var: %d", node->arg.var))
             break;
         case OP:
-        fprintf(file, "(%s", op_name_string[node->arg.var]);
+            fprintf(file, "(%s", op_name_string[node->arg.op]);
+            ON_LOG(LOG("operation: %d", node->arg.op))
             break;
         default:
             fprintf(stderr, "wtf, incorrect type of node arg\n");
@@ -306,7 +307,7 @@ expr_node_t* LoadExprNode( const char** buffer )
     {
         if (strcmp(temp, var_name_string[i]) == 0)
         {
-            current = _VAR((var_name)i, NULL, NULL);
+            current = _var((var_name)i);
             break;
         }
     }
@@ -321,7 +322,7 @@ expr_node_t* LoadExprNode( const char** buffer )
     }
 
     if (current == NULL)
-        current = _CNST(atof(temp), NULL, NULL);
+        current = _cnst(atof(temp));
     //==================================================
 
     if (**buffer == '(')

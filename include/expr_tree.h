@@ -25,9 +25,7 @@ enum type_of_op
     MUL  = 2,
     DIV  = 3,
     POW  = 4,
-    LN  =  5,
-    SIN  = 6,
-    COS  = 7
+    LOG  = 5
 };
 
 enum var_name
