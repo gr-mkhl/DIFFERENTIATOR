@@ -18,15 +18,14 @@ enum type_t
 
 enum type_of_op
 {
-    ADD  = '+',
-    SUB  = '-',
-    MUL  = '*',
-    DIV  = '/'
-    /*
-    SIN  = 'nis',
-    LOG  = 'gol',
-    POW  = 'wop'
-    */
+    ADD  = 0,
+    SUB  = 1,
+    MUL  = 2,
+    DIV  = 3,
+    POW  = 4,
+    LN  =  5,
+    SIN  = 6,
+    COS  = 7
 };
 
 enum var_name
@@ -52,12 +51,15 @@ struct expr_node_t
 };
 
 extern const char* var_name_string[];
+extern const char* op_name_string[];
 
 expr_node_t* NewExprNode( type_t new_node_type, arg_value new_value, expr_node_t* new_left, expr_node_t* new_right );
 expr_node_t* CopyTree( expr_node_t* node );
+double CalcExprTree( expr_node_t* node, double* var_arr, size_t num_of_var );
 void DeleteExprNode( expr_node_t* node );
 
-double CalcExprTree( expr_node_t* node, double* var_arr, size_t num_of_var );
+void SaveExprTree( expr_node_t* root, const char* filename );
+void FPrintExprTree( expr_node_t* node, FILE* file );
 
 int DumpExprNode( expr_node_t* node, size_t rank, FILE* file );
 void GraphDumpExprTree( expr_node_t* root );

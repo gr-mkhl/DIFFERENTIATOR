@@ -7,6 +7,18 @@ const char* var_name_string[] =
     [Z] = "Z"
 };
 
+const char* op_name_string[] =
+{
+    [ADD] = "+",
+    [SUB] = "-",
+    [MUL] = "*",
+    [DIV] = "/",
+    [POW] = "^",
+    [LN]  = "ln",
+    [SIN] = "sin",
+    [COS] = "cos"
+};
+
 expr_node_t* NewExprNode( type_t new_node_type, arg_value new_value, expr_node_t* new_left, expr_node_t* new_right )
 {
     expr_node_t* new_node = (expr_node_t*) calloc(1, sizeof(expr_node_t));
@@ -98,19 +110,19 @@ int DumpExprNode( expr_node_t* node, size_t rank, FILE* file )
         case OP:
             fprintf(file,
             "{ rank = %zu node%zu [shape = circle; style = filled; fillcolor = \"#F67280\"; color = \"#F77381\";\n"
-            " label = \"OP  %c \"]; }\n",
-            rank, (size_t)node, node->arg.op);
+            " label = \"OP\n%s \"]; }\n",
+            rank, (size_t)node, op_name_string[node->arg.op]);
             break;
         case VAR:
             fprintf(file,
             "{ rank = %zu node%zu [shape = triangle; style = filled; fillcolor = \"#ACDEAA\"; color = \"#ADDFAB\";\n"
-            " label = \"VAR  %d \"]; }\n",
-            rank, (size_t)node, node->arg.var);
+            " label = \"VAR\n%s \"]; }\n",
+            rank, (size_t)node, var_name_string[node->arg.var]);
             break;
         case CNST:
             fprintf(file,
             "{ rank = %zu node%zu [shape = square; style = filled; fillcolor = \"#9AB5C1\"; color = \"#9BB6C2\";\n"
-            " label = \"CONST  %lg \"]; }\n",
+            " label = \"CONST\n%lg \"]; }\n",
             rank, (size_t)node, node->arg.cnst);
             break;
         default:
@@ -179,7 +191,6 @@ double CalcExprTree( expr_node_t* node, double* var_arr, size_t num_of_var )
 
     fprintf(stderr, "something gone wrong\n");
     return NAN;
-
 }
 
 void DeleteExprNode( expr_node_t* node )
@@ -191,3 +202,50 @@ void DeleteExprNode( expr_node_t* node )
     free(node);
 }
 
+void SaveExprTree( expr_node_t* root, const char* filename )
+{
+    assert(filename);
+    assert(root);
+
+
+    FILE* output_file = fopen(filename, "w");
+    assert(output_file);
+
+    FPrintExprTree(root, output_file);
+
+    fclose(output_file);
+
+    return;
+}
+
+void FPrintExprTree( expr_node_t* node, FILE* file )
+{
+    if (node == NULL)
+    {
+        fprintf(file, "(null)");
+        return;
+    }
+
+    switch(node->node_type)
+    {
+        case CNST:
+            fprintf(file, "(%lg", node->arg.cnst);
+            break;
+        case VAR:
+            fprintf(file, "(%s", var_name_string[node->arg.var]);
+            break;
+        case OP:
+        fprintf(file, "(%s", op_name_string[node->arg.var]);
+            break;
+        default:
+            fprintf(stderr, "wtf, incorrect type of node arg\n");
+            assert(0);
+    }
+
+    if (node->left != NULL || node->right != NULL)
+    {
+        FPrintExprTree(node->left, file);
+        FPrintExprTree(node->right, file);
+    }
+    fprintf(file, ")");
+}

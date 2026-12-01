@@ -18,16 +18,16 @@ expr_node_t* Diff( expr_node_t* node, int var )
         case OP:
             switch (node->arg.op)
             {
-                case '+':
+                case ADD:
                     return _ADD(_DL(node, var), _DR(node, var));
                     break;
-                case '-':
+                case SUB:
                     return _SUB(_DL(node, var), _DR(node, var));
                     break;
-                case '*':
+                case MUL:
                     return _ADD(_MUL(_DL(node, var), _CR(node)), _MUL(_DR(node, var), _CL(node)));
                     break;
-                case '/':
+                case DIV:
                     return _DIV(
                                 _SUB(
                                      _MUL(_DL(node, var), _CR(node)),

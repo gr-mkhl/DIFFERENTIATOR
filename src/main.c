@@ -13,6 +13,10 @@ int main ()
     expr_node_t* dif = Diff(root, X);
     GraphDumpExprTree(dif);
     printf("expression value: %lg\n", CalcExprTree(root, var_val, sizeof(var_val) / sizeof(var_val[0])));
+
+    SaveExprTree(root, "root.txt");
+    SaveExprTree(copy, "copy.txt");
+    SaveExprTree(dif, "dif.txt");
     DeleteExprNode(root);
     DeleteExprNode(copy);
     DeleteExprNode(dif);
