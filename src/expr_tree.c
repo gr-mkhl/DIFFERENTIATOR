@@ -1,13 +1,7 @@
 #include <expr_tree.h>
+#include <expr_tree_dsl.h>
 
-const char* var_name_string[] =
-{
-    [X] = "X",
-    [Y] = "Y",
-    [Z] = "Z"
-};
-
-const char* op_name_string[] =
+static const char* op_name_string[] =
 {
     [ADD] = "+",
     [SUB] = "-",
@@ -17,6 +11,13 @@ const char* op_name_string[] =
     [LN]  = "ln",
     [SIN] = "sin",
     [COS] = "cos"
+};
+
+static const char* var_name_string[] =
+{
+    [X] = "X",
+    [Y] = "Y",
+    [Z] = "Z"
 };
 
 expr_node_t* NewExprNode( type_t new_node_type, arg_value new_value, expr_node_t* new_left, expr_node_t* new_right )
@@ -248,4 +249,96 @@ void FPrintExprTree( expr_node_t* node, FILE* file )
         FPrintExprTree(node->right, file);
     }
     fprintf(file, ")");
+}
+
+
+expr_node_t* LoadExprTree( const char* filename )
+{
+    assert(filename);
+
+    file_data_t file_data = {};
+    SetFileName(&file_data, filename);
+    if (PrepareBuffer(&file_data) == NULL)
+        return NULL;
+
+    if (ReadFromFile(&file_data) == -1)
+    {
+        free(file_data.buffer);
+        return NULL;
+    }
+
+
+    expr_node_t* root = NULL;
+
+    if (*file_data.buffer == '(')
+    {
+        const char* tree_buffer = file_data.buffer + 1; //not include the first '('
+        root = LoadExprNode(&tree_buffer);
+    }
+
+    free(file_data.buffer);
+
+    return root;
+}
+
+expr_node_t* LoadExprNode( const char** buffer )
+{
+    expr_node_t* current = {};
+    char temp[256] = {};
+
+    if (sscanf(*buffer, "%255[^()]", temp) == EOF)
+    {
+        ON_LOG(LOG("Reached the end of the file"))
+        fprintf(stderr, "Reached the end of the file\n");
+        return NULL;
+    };
+
+    *buffer += strlen(temp);
+
+    if (strcmp(temp, "null") == 0)
+    {
+        (*buffer)++;
+        return NULL;
+    }
+    //TODO - нужна какая-то более умная система парсинга
+    //==================================================
+    for (size_t i = 0; i < ARR_LEN(var_name_string); i++)
+    {
+        if (strcmp(temp, var_name_string[i]) == 0)
+        {
+            current = _VAR((var_name)i, NULL, NULL);
+            break;
+        }
+    }
+
+    for (size_t i = 0; i < ARR_LEN(op_name_string); i++)
+    {
+        if (strcmp(temp, op_name_string[i]) == 0)
+        {
+            current = op_f_dsl_arr[i](NULL, NULL);
+            break;
+        }
+    }
+
+    if (current == NULL)
+        current = _CNST(atof(temp), NULL, NULL);
+    //==================================================
+
+    if (**buffer == '(')
+    {
+        (*buffer)++;
+        current->left = LoadExprNode(buffer);
+    }
+
+    if (**buffer == '(')
+    {
+        (*buffer)++;
+        current->right = LoadExprNode(buffer);
+    }
+
+    if (**buffer == ')')
+        (*buffer)++;
+
+
+    return current;
 }
