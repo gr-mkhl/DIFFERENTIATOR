@@ -53,3 +53,31 @@ int ReadFromFile( file_data_t* file )
 
     return 0;
 }
+
+void CleanBuffer()
+{
+    int n = 0;
+
+    while ((n = getchar()) != '\n' && n != EOF)
+        continue;
+    return;
+}
+
+#define EPS 1E-8
+int CompareDoubles( const double a, const double b )
+{
+    if (isnan(a) == 1 || isnan(b) == 1)
+        return UNDEF;
+    if ((a - b) > EPS)
+        return MORE;
+    else if ((a - b) < -EPS)
+        return LESS;
+    else if ((a - b) < EPS)
+        return EQUAL;
+    return UNDEF;
+}
+
+int IsZero( const double a )
+{
+    return CompareDoubles(a, 0) == EQUAL;
+}

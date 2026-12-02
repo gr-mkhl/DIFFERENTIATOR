@@ -1,7 +1,7 @@
 #include <expr_tree.h>
 #include <expr_tree_dsl.h>
 
-static const char* op_name_string[] =
+const char* op_name_string[] =
 {
     [ADD] = "+",
     [SUB] = "-",
@@ -11,7 +11,7 @@ static const char* op_name_string[] =
     [LOG] = "log"
 };
 
-static const char* var_name_string[] =
+const char* var_name_string[] =
 {
     [X] = "X",
     [Y] = "Y",
@@ -109,20 +109,20 @@ int DumpExprNode( expr_node_t* node, size_t rank, FILE* file )
         case OP:
             fprintf(file,
             "{ rank = %zu node%zu [shape = circle; style = filled; fillcolor = \"#F67280\"; color = \"#F77381\";\n"
-            " label = \"OP\n%s \"]; }\n",
-            rank, (size_t)node, op_name_string[node->arg.op]);
+            " label = \"OP\n%s\n%p\n%p \"]; }\n",
+            rank, (size_t)node, op_name_string[node->arg.op], node->left, node->right);
             break;
         case VAR:
             fprintf(file,
             "{ rank = %zu node%zu [shape = triangle; style = filled; fillcolor = \"#ACDEAA\"; color = \"#ADDFAB\";\n"
-            " label = \"VAR\n%s \"]; }\n",
-            rank, (size_t)node, var_name_string[node->arg.var]);
+            " label = \"VAR\n%s\n%p\n%p \"]; }\n",
+            rank, (size_t)node, var_name_string[node->arg.var], node->left, node->right);
             break;
         case CNST:
             fprintf(file,
             "{ rank = %zu node%zu [shape = square; style = filled; fillcolor = \"#9AB5C1\"; color = \"#9BB6C2\";\n"
-            " label = \"CONST\n%lg \"]; }\n",
-            rank, (size_t)node, node->arg.cnst);
+            " label = \"CONST\n%lg\n%p\n%p \"]; }\n",
+            rank, (size_t)node, node->arg.cnst, node->left, node->right);
             break;
         default:
             fprintf(stderr, "wtf, incorrect type of node arg\n");

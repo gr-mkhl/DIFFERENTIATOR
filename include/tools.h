@@ -2,7 +2,9 @@
 #define _TOOLS_H_
 
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
+#include <math.h>
 #include <assert.h>
 #include <sys/stat.h>
 #include <fcntl.h>
@@ -20,5 +22,10 @@ struct file_data_t
 void SetFileName( file_data_t* file, const char* filename );
 char* PrepareBuffer( file_data_t* file );
 int ReadFromFile( file_data_t* file );
+void CleanBuffer();
+
+enum SIGNS {UNDEF = -67, LESS = -1, EQUAL = 0, MORE = 1};
+int CompareDoubles( const double a, const double b );
+int IsZero( const double a );
 
 #endif

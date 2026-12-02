@@ -55,6 +55,23 @@ expr_node_t* Diff( expr_node_t* node, int var )
                                             )
                                     )
                                );
+                case LOG:
+                    return _div(
+                                _sub(
+                                        _mul(
+                                                _div(_DR(node, var), _CR(node)),
+                                                _log(_e(), _CL(node))
+                                            ),
+                                        _mul(
+                                                _div(_DL(node, var), _CL(node)),
+                                                _log(_e(), _CR(node))
+                                            )
+                                    ),
+                                _mul(
+                                        _log(_e(), _CL(node)),
+                                        _log(_e(), _CL(node))
+                                    )
+                               );
                 default:
                     fprintf(stderr, "incorrect operation\n");
                     assert(0);
@@ -70,33 +87,28 @@ expr_node_t* Diff( expr_node_t* node, int var )
     return NULL;
 }
 
-expr_node_t* FoldConsts( expr_node_t* node )
+expr_node_t* FoldConsts( expr_node_t** node )
 {
     assert(node);
+    assert(*node);
 
-    switch (node->node_type)
+    switch ((*node)->node_type)
     {
         case CNST:
-            return node;
+            return *node;
         case VAR:
             return NULL;
         case OP:
         {
-            expr_node_t* left_child = FoldConsts(node->left);
-            if (left_child == NULL)
+            if (FoldConsts(&((*node)->left)) == NULL)
+                return NULL;
+            if (FoldConsts(&((*node)->right)) == NULL)
                 return NULL;
 
-            expr_node_t* right_child = FoldConsts(node->right);
-            if (right_child == NULL)
-                return NULL;
-
-            node->arg.cnst = CalcExprTree(node, NULL, 0);
-            node->node_type = CNST;
-            DeleteExprNode(node->left);
-            DeleteExprNode(node->right);
-            node->left  = NULL;
-            node->right = NULL;
-            return node;
+            double new_value = CalcExprTree(*node, NULL, 0);
+            DeleteExprNode(*node);
+            *node = _cnst(new_value);
+            return *node;
         }
         default:
             fprintf(stderr, "wtf, incorrect type of argument\n");
@@ -104,4 +116,80 @@ expr_node_t* FoldConsts( expr_node_t* node )
             break;
     }
     return NULL;
+}
+
+void DeleteNeutral( expr_node_t** node )
+{
+    assert(node);
+    assert(*node);
+
+    if ((*node)->node_type == OP)
+    {
+        if ((*node)->left->node_type == OP)
+            DeleteNeutral(&((*node)->left));
+        if ((*node)->right->node_type == OP)
+            DeleteNeutral(&((*node)->right));
+        switch ((*node)->arg.op)
+        {
+            case ADD:
+            case SUB:
+                CheckAndDeleteNumberZeroNeutral(node);
+                return;
+            case MUL:
+            case DIV:
+            case POW:
+                CheckAndDeleteNumberOneNeutral(node);
+                return;
+            default:
+                return;
+        }
+    }
+}
+
+void CheckAndDeleteNumberZeroNeutral( expr_node_t** node )
+{
+    expr_node_t* temp = NULL;
+
+    if ((*node)->left->node_type == CNST &&
+        CompareDoubles((*node)->left->arg.cnst, 0) == EQUAL &&
+        (*node)->arg.op == MUL)
+    {
+        temp = CopyTree((*node)->right);
+    }
+    else if ((*node)->right->node_type == CNST &&
+            CompareDoubles((*node)->right->arg.cnst, 0) == EQUAL)
+    {
+        temp = CopyTree((*node)->left);
+    }
+    else
+        return;
+
+    DeleteExprNode((*node));
+    *node = temp;
+
+    return;
+}
+
+void CheckAndDeleteNumberOneNeutral( expr_node_t** node )
+{
+    expr_node_t* temp = NULL;
+
+    if ((*node)->left->node_type == CNST &&
+        CompareDoubles((*node)->left->arg.cnst, 1) == EQUAL &&
+        (*node)->arg.op == MUL)
+    {
+        temp = CopyTree((*node)->right);
+    }
+    else if ((*node)->right->node_type == CNST &&
+            CompareDoubles((*node)->right->arg.cnst, 1) == EQUAL)
+    {
+        temp = CopyTree((*node)->left);
+    }
+    else
+        return;
+
+    DeleteExprNode((*node));
+    *node = temp;
+
+    return;
 }
