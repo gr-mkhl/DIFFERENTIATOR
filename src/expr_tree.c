@@ -8,8 +8,11 @@ const char* op_name_string[] =
     [MUL] = "*",
     [DIV] = "/",
     [POW] = "^",
-    [LOG] = "log"
+    [LOG] = "log",
+    [SIN] = "sin",
+    [COS] = "cos"
 };
+
 
 const char* var_name_string[] =
 {
@@ -179,6 +182,10 @@ double CalcExprTree( expr_node_t* node, double* var_arr, size_t num_of_var )
                     return pow(val_left, val_right);
                 case LOG:
                     return log(val_right) / log(val_left);
+                case SIN:
+                    return sin(val_right);
+                case COS:
+                    return cos(val_right);
                 default:
                     fprintf(stderr, "incorrect operation\n");
                     assert(0);

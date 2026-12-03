@@ -58,8 +58,23 @@ static inline expr_node_t* _log( expr_node_t* left, expr_node_t* right )
     return NewExprNode(OP, {.op = LOG}, left, right);
 }
 
+static inline expr_node_t* _sin( expr_node_t* left, expr_node_t* right )
+{
+    left = left;
+    return NewExprNode(OP, {.op = SIN}, NULL, right);
+}
+
+static inline expr_node_t* _cos( expr_node_t* left, expr_node_t* right )
+{
+    left = left;
+    return NewExprNode(OP, {.op = COS}, NULL, right);
+}
+
+
 
 typedef expr_node_t* (*op_f_dsl) (expr_node_t*, expr_node_t*);
+//typedef expr_node_t* (*uop_f_dsl) (expr_node_t*);
+
 
 const static op_f_dsl op_f_dsl_arr[] =
 {
@@ -68,8 +83,12 @@ const static op_f_dsl op_f_dsl_arr[] =
     [MUL] = _mul,
     [DIV] = _div,
     [POW] = _pow,
-    [LOG] = _log
+    [LOG] = _log,
+    [SIN] = _sin,
+    [COS] = _cos
+
 };
+
 
 // this is dsl for Diff() and CopyTree()
 

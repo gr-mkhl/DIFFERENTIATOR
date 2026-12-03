@@ -72,6 +72,19 @@ expr_node_t* Diff( expr_node_t* node, int var )
                                         _log(_e(), _CL(node))
                                     )
                                );
+                case SIN:
+                    return _mul(
+                                    _cos(NULL, _CR(node)),
+                                    _DR(node, var)
+                               );
+                case COS:
+                    return _mul(
+                                    _cnst(-1),
+                                    _mul(
+                                            _sin(NULL, _CR(node)),
+                                            _DR(node, var)
+                                        )
+                               );
                 default:
                     fprintf(stderr, "incorrect operation\n");
                     assert(0);
@@ -100,8 +113,9 @@ expr_node_t* FoldConsts( expr_node_t** node )
             return NULL;
         case OP:
         {
-            if (FoldConsts(&((*node)->left)) == NULL)
-                return NULL;
+            if ((*node)->left != NULL)
+                if (FoldConsts(&((*node)->left)) == NULL)
+                    return NULL;
             if (FoldConsts(&((*node)->right)) == NULL)
                 return NULL;
 
@@ -125,8 +139,9 @@ void DeleteNeutral( expr_node_t** node )
 
     if ((*node)->node_type == OP)
     {
-        if ((*node)->left->node_type == OP)
-            DeleteNeutral(&((*node)->left));
+        if ((*node)->left != NULL)
+            if ((*node)->left->node_type == OP)
+                DeleteNeutral(&((*node)->left));
         if ((*node)->right->node_type == OP)
             DeleteNeutral(&((*node)->right));
         switch ((*node)->arg.op)
@@ -139,6 +154,7 @@ void DeleteNeutral( expr_node_t** node )
             case DIV:
             case POW:
                 CheckAndDeleteNumberOneNeutral(node);
+                //CheckForZeroMakingConsts(node);
                 return;
             default:
                 return;
@@ -148,48 +164,81 @@ void DeleteNeutral( expr_node_t** node )
 
 void CheckAndDeleteNumberZeroNeutral( expr_node_t** node )
 {
-    expr_node_t* temp = NULL;
-
-    if ((*node)->left->node_type == CNST &&
-        CompareDoubles((*node)->left->arg.cnst, 0) == EQUAL &&
-        (*node)->arg.op == MUL)
+    if ((*node)->node_type == OP)
     {
-        temp = CopyTree((*node)->right);
-    }
-    else if ((*node)->right->node_type == CNST &&
-            CompareDoubles((*node)->right->arg.cnst, 0) == EQUAL)
-    {
-        temp = CopyTree((*node)->left);
-    }
-    else
-        return;
+        expr_node_t* temp = NULL;
 
-    DeleteExprNode((*node));
-    *node = temp;
+        if ((*node)->left->node_type == CNST &&
+            CompareDoubles((*node)->left->arg.cnst, 0) == EQUAL &&
+            (*node)->arg.op == MUL)
+        {
+            temp = CopyTree((*node)->right);
+        }
+        else if ((*node)->right->node_type == CNST &&
+                CompareDoubles((*node)->right->arg.cnst, 0) == EQUAL)
+        {
+            temp = CopyTree((*node)->left);
+        }
+        else
+            return;
 
+        DeleteExprNode((*node));
+        *node = temp;
+    }
     return;
 }
 
 void CheckAndDeleteNumberOneNeutral( expr_node_t** node )
 {
-    expr_node_t* temp = NULL;
-
-    if ((*node)->left->node_type == CNST &&
-        CompareDoubles((*node)->left->arg.cnst, 1) == EQUAL &&
-        (*node)->arg.op == MUL)
+    if ((*node)->node_type == OP)
     {
-        temp = CopyTree((*node)->right);
-    }
-    else if ((*node)->right->node_type == CNST &&
-            CompareDoubles((*node)->right->arg.cnst, 1) == EQUAL)
-    {
-        temp = CopyTree((*node)->left);
-    }
-    else
-        return;
+        expr_node_t* temp = NULL;
 
-    DeleteExprNode((*node));
-    *node = temp;
+        if ((*node)->left->node_type == CNST &&
+            CompareDoubles((*node)->left->arg.cnst, 1) == EQUAL &&
+            (*node)->arg.op == MUL)
+        {
+            temp = CopyTree((*node)->right);
+        }
+        else if ((*node)->right->node_type == CNST &&
+                CompareDoubles((*node)->right->arg.cnst, 1) == EQUAL)
+        {
+            temp = CopyTree((*node)->left);
+        }
+        else
+            return;
 
+        DeleteExprNode((*node));
+        *node = temp;
+    }
     return;
 }
+
+// void CheckForZeroMakingConsts( expr_node_t** node )
+// {
+//     assert(node);
+//     assert(*node);
+//
+//     if ((*node)->node_type == OP)
+//     {
+//         printf("1");
+//         if ((*node)->left->node_type == CNST &&
+//             IsZero((*node)->left->arg.cnst) &&
+//             (*node)->arg.op == MUL)
+//         {
+//             DeleteExprNode((*node));
+//             *node = _cnst(0);
+//         }
+//         if ((*node)->left->node_type == CNST &&
+//             IsZero((*node)->left->arg.cnst) &&
+//             (*node)->arg.op == DIV
+//             &&
+//             (*node)->right->node_type == CNST &&
+//             !IsZero((*node)->right->arg.cnst))
+//         {
+//             DeleteExprNode((*node));
+//             *node = _cnst(0);
+//         }
+//     }
+//     return;
+// }
