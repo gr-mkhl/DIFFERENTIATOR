@@ -72,21 +72,35 @@ expr_node_t* Diff( expr_node_t* node, int var )
                                         _log(_e(), _CL(node))
                                     )
                                );
+                default:
+                    fprintf(stderr, "incorrect operation\n");
+                    assert(0);
+                    break;
+            }
+            break;
+        case UOP:
+            switch (node->arg.uop)
+            {
                 case SIN:
                     return _mul(
-                                    _cos(NULL, _CR(node)),
+                                    _cos(_CR(node)),
                                     _DR(node, var)
                                );
                 case COS:
                     return _mul(
                                     _cnst(-1),
                                     _mul(
-                                            _sin(NULL, _CR(node)),
+                                            _sin(_CR(node)),
                                             _DR(node, var)
                                         )
                                );
+                case LN:
+                    return _div(
+                                _DR(node, var),
+                                _CR(node)
+                                );
                 default:
-                    fprintf(stderr, "incorrect operation\n");
+                    fprintf(stderr, "incorrect unary operation\n");
                     assert(0);
                     break;
             }
@@ -113,9 +127,18 @@ expr_node_t* FoldConsts( expr_node_t** node )
             return NULL;
         case OP:
         {
-            if ((*node)->left != NULL)
-                if (FoldConsts(&((*node)->left)) == NULL)
-                    return NULL;
+            if (FoldConsts(&((*node)->left)) == NULL)
+                return NULL;
+            if (FoldConsts(&((*node)->right)) == NULL)
+                return NULL;
+
+            double new_value = CalcExprTree(*node, NULL, 0);
+            DeleteExprNode(*node);
+            *node = _cnst(new_value);
+            return *node;
+        }
+        case UOP:
+        {
             if (FoldConsts(&((*node)->right)) == NULL)
                 return NULL;
 
@@ -154,7 +177,6 @@ void DeleteNeutral( expr_node_t** node )
             case DIV:
             case POW:
                 CheckAndDeleteNumberOneNeutral(node);
-                //CheckForZeroMakingConsts(node);
                 return;
             default:
                 return;
@@ -214,31 +236,3 @@ void CheckAndDeleteNumberOneNeutral( expr_node_t** node )
     return;
 }
 
-// void CheckForZeroMakingConsts( expr_node_t** node )
-// {
-//     assert(node);
-//     assert(*node);
-//
-//     if ((*node)->node_type == OP)
-//     {
-//         printf("1");
-//         if ((*node)->left->node_type == CNST &&
-//             IsZero((*node)->left->arg.cnst) &&
-//             (*node)->arg.op == MUL)
-//         {
-//             DeleteExprNode((*node));
-//             *node = _cnst(0);
-//         }
-//         if ((*node)->left->node_type == CNST &&
-//             IsZero((*node)->left->arg.cnst) &&
-//             (*node)->arg.op == DIV
-//             &&
-//             (*node)->right->node_type == CNST &&
-//             !IsZero((*node)->right->arg.cnst))
-//         {
-//             DeleteExprNode((*node));
-//             *node = _cnst(0);
-//         }
-//     }
-//     return;
-// }

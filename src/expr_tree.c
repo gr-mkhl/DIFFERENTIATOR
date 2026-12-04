@@ -8,9 +8,14 @@ const char* op_name_string[] =
     [MUL] = "*",
     [DIV] = "/",
     [POW] = "^",
-    [LOG] = "log",
+    [LOG] = "log"
+};
+
+const char* uop_name_string[] =
+{
     [SIN] = "sin",
-    [COS] = "cos"
+    [COS] = "cos",
+    [LN]  = "ln"
 };
 
 
@@ -33,6 +38,9 @@ expr_node_t* NewExprNode( type_t new_node_type, arg_value new_value, expr_node_t
     {
         case OP:
             new_node->arg.op = new_value.op;
+            break;
+        case UOP:
+            new_node->arg.uop = new_value.uop;
             break;
         case VAR:
             new_node->arg.var = new_value.var;
@@ -115,6 +123,12 @@ int DumpExprNode( expr_node_t* node, size_t rank, FILE* file )
             " label = \"OP\n%s\n%p\n%p \"]; }\n",
             rank, (size_t)node, op_name_string[node->arg.op], node->left, node->right);
             break;
+        case UOP:
+            fprintf(file,
+            "{ rank = %zu node%zu [shape = pentagon; style = filled; fillcolor = \"#CFBAF0\"; color = \"#D0BBF1\";\n"
+            " label = \"UOP\n%s\n%p\n%p \"]; }\n",
+            rank, (size_t)node, uop_name_string[node->arg.uop], node->left, node->right);
+            break;
         case VAR:
             fprintf(file,
             "{ rank = %zu node%zu [shape = triangle; style = filled; fillcolor = \"#ACDEAA\"; color = \"#ADDFAB\";\n"
@@ -123,7 +137,7 @@ int DumpExprNode( expr_node_t* node, size_t rank, FILE* file )
             break;
         case CNST:
             fprintf(file,
-            "{ rank = %zu node%zu [shape = square; style = filled; fillcolor = \"#9AB5C1\"; color = \"#9BB6C2\";\n"
+            "{ rank = %zu node%zu [shape = square; style = filled; fillcolor = \"#90DBF4\"; color = \"#91DCF5\";\n"
             " label = \"CONST\n%lg\n%p\n%p \"]; }\n",
             rank, (size_t)node, node->arg.cnst, node->left, node->right);
             break;
@@ -182,12 +196,21 @@ double CalcExprTree( expr_node_t* node, double* var_arr, size_t num_of_var )
                     return pow(val_left, val_right);
                 case LOG:
                     return log(val_right) / log(val_left);
+                default:
+                    fprintf(stderr, "incorrect operation\n");
+                    assert(0);
+            }
+        case UOP:
+            switch (node->arg.uop)
+            {
                 case SIN:
                     return sin(val_right);
                 case COS:
                     return cos(val_right);
+                case LN:
+                    return log(val_right);
                 default:
-                    fprintf(stderr, "incorrect operation\n");
+                    fprintf(stderr, "incorrect unary operation\n");
                     assert(0);
             }
         default:
@@ -218,7 +241,7 @@ void SaveExprTree( expr_node_t* root, const char* filename )
     assert(output_file);
 
     FPrintExprTree(root, output_file);
-
+    fprintf(output_file, "\n");
     fclose(output_file);
 
     return;
@@ -246,16 +269,20 @@ void FPrintExprTree( expr_node_t* node, FILE* file )
             fprintf(file, "(%s", op_name_string[node->arg.op]);
             ON_LOG(LOG("operation: %d", node->arg.op))
             break;
+        case UOP:
+            fprintf(file, "(%s", uop_name_string[node->arg.uop]);
+            ON_LOG(LOG("unary operation: %d", node->arg.uop))
+            break;
         default:
             fprintf(stderr, "wtf, incorrect type of node arg\n");
             assert(0);
     }
 
-    if (node->left != NULL || node->right != NULL)
-    {
+    if (node->left != NULL)
         FPrintExprTree(node->left, file);
+    if (node->right != NULL)
         FPrintExprTree(node->right, file);
-    }
+
     fprintf(file, ")");
 }
 
@@ -324,6 +351,15 @@ expr_node_t* LoadExprNode( const char** buffer )
         if (strcmp(temp, op_name_string[i]) == 0)
         {
             current = op_f_dsl_arr[i](NULL, NULL);
+            break;
+        }
+    }
+
+    for (size_t i = 0; i < ARR_LEN(uop_name_string); i++)
+    {
+        if (strcmp(temp, uop_name_string[i]) == 0)
+        {
+            current = uop_f_dsl_arr[i](NULL);
             break;
         }
     }

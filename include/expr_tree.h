@@ -14,8 +14,9 @@
 enum type_t
 {
     OP   = 0,
-    VAR  = 1,
-    CNST = 2
+    UOP  = 1,
+    VAR  = 2,
+    CNST = 3
 };
 
 enum type_of_op
@@ -25,9 +26,14 @@ enum type_of_op
     MUL  = 2,
     DIV  = 3,
     POW  = 4,
-    LOG  = 5,
-    SIN  = 6,
-    COS  = 7
+    LOG  = 5
+};
+
+enum type_of_uop
+{
+    SIN = 0,
+    COS = 1,
+    LN  = 2
 };
 
 enum var_name
@@ -39,9 +45,10 @@ enum var_name
 
 union arg_value
 {
-    type_of_op op;
-    var_name   var;
-    double     cnst;
+    type_of_op  op;
+    type_of_uop uop;
+    var_name    var;
+    double      cnst;
 };
 
 struct expr_node_t

@@ -12,5 +12,4 @@ expr_node_t* FoldConsts( expr_node_t** node );
 void DeleteNeutral( expr_node_t** node );
 void CheckAndDeleteNumberZeroNeutral( expr_node_t** node );
 void CheckAndDeleteNumberOneNeutral( expr_node_t** node );
-//void CheckForZeroMakingConsts( expr_node_t** node );
 #endif
