@@ -6,7 +6,7 @@ int main ()
 
     double var_val[] = {[X] = 2, [Y] = 3, [Z] = 3};
 
-    expr_node_t* root = _cos(_var(X));
+    expr_node_t* root = _sin(_arcsin(_var(X)));
     GraphDumpExprTree(root);
     expr_node_t* dif = Diff(root, X);
     GraphDumpExprTree(dif);

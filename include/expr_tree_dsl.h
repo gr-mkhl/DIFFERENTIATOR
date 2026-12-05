@@ -68,6 +68,36 @@ static inline expr_node_t* _cos( expr_node_t* right )
     return NewExprNode(UOP, {.uop = COS}, NULL, right);
 }
 
+static inline expr_node_t* _tg( expr_node_t* right )
+{
+    return NewExprNode(UOP, {.uop = TG}, NULL, right);
+}
+
+static inline expr_node_t* _ctg( expr_node_t* right )
+{
+    return NewExprNode(UOP, {.uop = CTG}, NULL, right);
+}
+
+static inline expr_node_t* _arcsin( expr_node_t* right )
+{
+    return NewExprNode(UOP, {.uop = ARCSIN}, NULL, right);
+}
+
+static inline expr_node_t* _arccos( expr_node_t* right )
+{
+    return NewExprNode(UOP, {.uop = ARCCOS}, NULL, right);
+}
+
+static inline expr_node_t* _arctg( expr_node_t* right )
+{
+    return NewExprNode(UOP, {.uop = ARCTG}, NULL, right);
+}
+
+static inline expr_node_t* _arcctg( expr_node_t* right )
+{
+    return NewExprNode(UOP, {.uop = ARCCTG}, NULL, right);
+}
+
 static inline expr_node_t* _ln( expr_node_t* right )
 {
     return NewExprNode(UOP, {.uop = LN}, NULL, right);
@@ -93,6 +123,12 @@ const static uop_f_dsl uop_f_dsl_arr[] =
 {
     [SIN] = _sin,
     [COS] = _cos,
+    [TG]  = _tg,
+    [CTG] = _ctg,
+    [ARCSIN] = _arcsin,
+    [ARCCOS] = _arccos,
+    [ARCTG]  = _arctg,
+    [ARCCTG] = _arcctg,
     [LN]  = _ln
 };
 

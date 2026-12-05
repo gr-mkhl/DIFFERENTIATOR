@@ -33,7 +33,13 @@ enum type_of_uop
 {
     SIN = 0,
     COS = 1,
-    LN  = 2
+    TG  = 2,
+    CTG = 3,
+    ARCSIN = 4,
+    ARCCOS = 5,
+    ARCTG  = 6,
+    ARCCTG = 7,
+    LN = 8
 };
 
 enum var_name

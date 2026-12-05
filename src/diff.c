@@ -8,13 +8,11 @@ expr_node_t* Diff( expr_node_t* node, int var )
     {
         case CNST:
             return _cnst(0);
-            break;
         case VAR:
             if (node->arg.var == var)
                 return _cnst(1);
             else
                 return _cnst(0);
-            break;
         case OP:
             switch (node->arg.op)
             {
@@ -94,11 +92,59 @@ expr_node_t* Diff( expr_node_t* node, int var )
                                             _DR(node, var)
                                         )
                                );
+                case TG:
+                    return _div(
+                                    _DR(node, var),
+                                    _mul(_cos(_CR(node)), _cos(_CR(node)))
+                               );
+                case CTG:
+                    return _div(
+                                    _mul(_cnst(-1),_DR(node, var)),
+                                    _mul(_sin(_CR(node)), _sin(_CR(node)))
+                               );
+                case ARCSIN:
+                    return _div(
+                                    _DR(node, var),
+                                    _pow(
+                                            _sub(
+                                                    _cnst(1),
+                                                    _mul(_CR(node), _CR(node))
+                                                ),
+                                            _cnst(0.5)
+                                        )
+                               );
+                case ARCCOS:
+                    return _div(
+                                    _mul(_cnst(-1), _DR(node, var)),
+                                    _pow(
+                                            _sub(
+                                                    _cnst(1),
+                                                    _mul(_CR(node), _CR(node))
+                                                ),
+                                            _cnst(0.5)
+                                        )
+                               );
+                case ARCTG:
+                    return _div(
+                                    _DR(node, var),
+                                    _add(
+                                            _cnst(1),
+                                            _mul(_CR(node), _CR(node))
+                                        )
+                               );
+                case ARCCTG:
+                    return _div(
+                                    _mul(_cnst(-1), _DR(node, var)),
+                                    _add(
+                                            _cnst(1),
+                                            _mul(_CR(node), _CR(node))
+                                        )
+                               );
                 case LN:
                     return _div(
                                 _DR(node, var),
                                 _CR(node)
-                                );
+                               );
                 default:
                     fprintf(stderr, "incorrect unary operation\n");
                     assert(0);

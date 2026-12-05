@@ -15,6 +15,12 @@ const char* uop_name_string[] =
 {
     [SIN] = "sin",
     [COS] = "cos",
+    [TG]  = "tg",
+    [CTG] = "ctg",
+    [ARCSIN] = "arcsin",
+    [ARCCOS] = "arccos",
+    [ARCTG]  = "arctg",
+    [ARCCTG] = "arcctg",
     [LN]  = "ln"
 };
 
@@ -207,6 +213,18 @@ double CalcExprTree( expr_node_t* node, double* var_arr, size_t num_of_var )
                     return sin(val_right);
                 case COS:
                     return cos(val_right);
+                case TG:
+                    return tan(val_right);
+                case CTG:
+                    return 1 / tan(val_right);
+                case ARCSIN:
+                    return asin(val_right);
+                case ARCCOS:
+                    return acos(val_right);
+                case ARCTG:
+                    return atan(val_right);
+                case ARCCTG:
+                    return PI / 2 - asin(val_right);
                 case LN:
                     return log(val_right);
                 default:
