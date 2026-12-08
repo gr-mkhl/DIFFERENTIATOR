@@ -242,6 +242,8 @@ double CalcExprTree( expr_node_t* node, double* var_arr, size_t num_of_var )
 
 void DeleteExprNode( expr_node_t* node )
 {
+    assert(node);
+
     if (node->left != NULL)
         DeleteExprNode(node->left);
     if (node->right != NULL)

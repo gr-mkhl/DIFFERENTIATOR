@@ -1,149 +1,167 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
+#include <stdnoreturn.h>
 
-const char* str = "2-^2$";
-int p = 0;
+#include "expr_tree.h"
+#include "expr_tree_dsl.h"
 
-int GetN();
-int GetG();
-int GetE();
-int GetT();
-int GetP();
-int GetPOW();
-void SyntaxError();
+expr_node_t* GetNumber( const char* str, int* pos );
+expr_node_t* GetGrammar( const char* str, int* pos );
+expr_node_t* GetExpression( const char* str, int* pos );
+expr_node_t* GetMulDiv( const char* str, int* pos );
+expr_node_t* GetParentheses( const char* str, int* pos );
+expr_node_t* GetPower( const char* str, int* pos );
 
-int main()
+[[noreturn]] void SyntaxError( const char* str, const int pos, expr_node_t* root );
+
+int main( int argc, char** argv )
 {
-    printf("%d\n", GetG());
+    system("rm -rf logs; mkdir -p logs/htm; mkdir -p logs/img; mkdir -p logs/txt");
+
+    if (argc > 1)
+    {
+        for (int i = 1; i < argc; i++)
+        {
+            int position = 0;
+
+            expr_node_t* root = GetGrammar(argv[i], &position);
+            if (root != NULL)
+            {
+                GraphDumpExprTree(root);
+                DeleteExprNode(root);
+            }
+        }
+    }
+    else
+        printf("no code string\n");
+
     return 0;
 }
 
 //GRAMMAR
 
-// G ::= E'$'
+// Grammar ::= Expression'$'
 //
-// E ::= T {['+','-']T}*
-// T ::= POW {['*', '/']POW}*
-// POW ::= P {'^' P}*
-// P ::=  {'(' E ')' | N} | {'-' {'(' E ')' | N}}
-// N ::= ['0'-'9']+
+// Expression ::= MulDiv {['+','-'] MulDiv}*
+// MulDiv ::= Pow { ['*', '/'] Pow}*
+// Pow ::= Parentheses {'^' Parentheses}*
+// Parentheses ::= '(' Expression ')' | Number
+// Number ::= ['0'-'9']+
 
-int GetG()
+expr_node_t* GetGrammar( const char* str, int* pos )
 {
-    int val = GetE();
+    expr_node_t* val = GetExpression(str, pos);
 
-    if (str[p] != '$')
-        SyntaxError();
+    if (str[*pos] != '$')
+    {
+        SyntaxError(str, *pos, val);
+    }
 
-    p++;
+    (*pos)++;
     return val;
 }
 
-int GetT()
+expr_node_t* GetMulDiv( const char* str, int* pos )
 {
-    int val = GetPOW();
+    expr_node_t* val = GetPower(str, pos);
 
-    while (str[p] == '*' || str[p] == '/')
+    while (str[*pos] == '*' || str[*pos] == '/')
     {
-        int op = str[p];
-        p++;
+        int op = str[*pos];
+        (*pos)++;
 
-        int val2 = GetPOW();
+        expr_node_t* val2 = GetPower(str, pos);
 
         if (op == '*')
-            val *= val2;
+            val = _mul(val, val2);
         else
-            val /= val2;
+            val = _div(val, val2);
 
     }
 
     return val;
 }
 
-int GetPOW()
+expr_node_t* GetPower( const char* str, int* pos )
 {
-    int val = GetP();
+    expr_node_t* val = GetParentheses(str, pos);
 
-    while (str[p] == '^')
+    while (str[*pos] == '^')
     {
-        int op = str[p];
-        p++;
+        (*pos)++;
 
-        int val2 = GetP();
+        expr_node_t* val2 = GetParentheses(str, pos);
 
-        val = pow(val, val2);
+        val = _pow(val, val2);
     }
 
     return val;
 }
 
-int GetE()
+expr_node_t* GetExpression( const char* str, int* pos )
 {
-    int val = GetT();
+    expr_node_t* val = GetMulDiv(str, pos);
 
-    while (str[p] == '+' || str[p] == '-')
+    while (str[(*pos)] == '+' || str[(*pos)] == '-')
     {
-        int op = str[p];
-        p++;
+        int op = str[(*pos)];
+        (*pos)++;
 
-        int val2 = GetT();
+        expr_node_t* val2 = GetMulDiv(str, pos);
 
         if (op == '+')
-            val += val2;
+            val = _add(val, val2);
         else
-            val -= val2;
+            val = _sub(val, val2);
 
     }
 
     return val;
 }
 
-int GetN()
+expr_node_t* GetNumber( const char* str, int* pos )
 {
     int val = 0;
     int read_symb = 0;
 
-    while ('0' <= str[p] && str[p] <= '9')
+    while ('0' <= str[*pos] && str[*pos] <= '9')
     {
-        val = 10 * val + (str[p] - '0');
-        p++;
+        val = 10 * val + (str[*pos] - '0');
+        (*pos)++;
         read_symb++;
     }
 
     if (read_symb == 0)
-        SyntaxError();
+        SyntaxError(str, *pos, NULL);
 
-    return val;
+    return _cnst(val);
 }
 
-int GetP()
+expr_node_t* GetParentheses( const char* str, int* pos)
 {
-    int sign = 1;
-
-    if (str[p] == '-')
+    if (str[*pos] == '(')
     {
-        sign = -1;
-        p++;
-    }
-    if (str[p] == '(')
-    {
-        p++;
+        (*pos)++;
 
-        int val = GetE();
-        if (str[p] != ')')
-            SyntaxError();
-        p++;
-        return sign * val;
+        expr_node_t* val = GetExpression(str, pos);
+        if (str[*pos] != ')')
+            SyntaxError(str, *pos, val);
+        (*pos)++;
+        return val;
     }
     else
-        return sign * GetN();
+        return GetNumber(str, pos);
 }
 
-void SyntaxError()
+[[noreturn]] void SyntaxError( const char* str, const int pos, expr_node_t* root )
 {
-    printf("Syntax error on string:\n%s on %d position\n", str, p);
-    printf("%*c\n\n", p + 1, '^');
+    printf("Syntax error on string:\n%s on %d position\n", str, pos);
+    printf("%*c\n\n", pos + 1, '^');
+
+    if (root != NULL)
+        DeleteExprNode(root);
+
     abort();
 }
 
