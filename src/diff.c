@@ -210,7 +210,7 @@ void OpAndUopOptimizations( expr_node_t** node )
 
     if ((*node)->node_type == OP)
     {
-        if ((*node)->left->node_type == OP || (*node)->left->node_type == UOP)
+        if ((*node)->left->node_type == OP  || (*node)->left->node_type  == UOP)
             OpAndUopOptimizations(&((*node)->left));
         if ((*node)->right->node_type == OP || (*node)->right->node_type == UOP)
             OpAndUopOptimizations(&((*node)->right));
@@ -225,6 +225,9 @@ void OpAndUopOptimizations( expr_node_t** node )
             case POW:
                 FoldTurnToCnst(node);
                 CheckAndDeleteNumberOneNeutral(node);
+                return;
+            case LOG:
+                OptimiseLog(node);
                 return;
             default:
                 return;
@@ -281,23 +284,43 @@ void CheckAndDeleteNumberOneNeutral( expr_node_t** node )
     return;
 }
 
+void OptimiseLog( expr_node_t** node )
+{
+    expr_node_t* temp = NULL;
+
+    if (isright(*node, 1))
+    {
+        temp = _cnst(0);
+    }
+    else if (CompareDoubles(retleft(*node), retright(*node)) == EQUAL)
+    {
+        temp = _cnst(1);
+    }
+    else if (isleft(*node, EXP))
+    {
+        temp = _ln(_CR(*node));
+    }
+    else
+        return;
+
+    DeleteExprNode(*node);
+    *node = temp;
+
+    return;
+}
 void FoldTurnToCnst( expr_node_t** node )
 {
     if ((*node)->node_type == OP)
     {
         expr_node_t* temp = NULL;
 
-        if ((isleft(*node, 0) && (*node)->arg.op != LOG) ||
-            (isright(*node, 1)  && (*node)->arg.op == LOG))
+        if  (isleft(*node, 0) ||
+            (isright(*node, 0) && (*node)->arg.op == MUL))
         {
-            printf("{%p}\n", *node);
             temp = _cnst(0);
         }
-        else if (((*node)->arg.op == LOG &&
-            CompareDoubles(retleft(*node), retright(*node)) == EQUAL) ||
-            ((*node)->arg.op == POW && isleft(*node, 1)))
+        else if (isleft(*node, 0) && (*node)->arg.op == POW)
         {
-            printf("[%p]\n", *node);
             temp = _cnst(1);
         }
         else

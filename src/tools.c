@@ -63,7 +63,7 @@ void CleanBuffer()
     return;
 }
 
-#define EPS 1E-8
+#define EPS 1E-5
 int CompareDoubles( const double a, const double b )
 {
     if (isnan(a) == 1 || isnan(b) == 1)

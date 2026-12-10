@@ -194,8 +194,9 @@ int NodePriority( expr_node_t* node )
     {
         case VAR:
         case CNST:
-        case UOP:
             return 5;
+        case UOP:
+            return 3;
         case OP:
         {
             switch (node->arg.op)
@@ -206,9 +207,9 @@ int NodePriority( expr_node_t* node )
                 case MUL:
                 case DIV:
                     return 2;
-                case POW:
                 case LOG:
-                    return 3;
+                case POW:
+                    return 4;
                 default:
                     fprintf(stderr, "wtf, incorrect type of op\n");
                     assert(0);

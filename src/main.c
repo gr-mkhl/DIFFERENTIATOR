@@ -6,7 +6,7 @@ int main ()
 
     double var_val[] = {[X] = 2, [Y] = 3, [Z] = 3};
 
-    expr_node_t* root = _div(_add(_var(X), _cnst(3)), _sub(_mul(_arctg(_add(_var(X), _cnst(3))), _cnst(2)), _var(Y)));
+    expr_node_t* root = _div(_log(_var(X), _cnst(3)), _sub(_pow(_arctg(_add(_var(X), _cnst(3))), _cnst(2)), _var(Y)));
     GraphDumpExprTree(root);
     expr_node_t* diff = Diff(root, X);
     GraphDumpExprTree(diff);

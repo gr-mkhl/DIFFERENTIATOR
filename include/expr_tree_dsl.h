@@ -135,10 +135,10 @@ const static uop_f_dsl uop_f_dsl_arr[] =
 
 // this is dsl for Diff() and CopyTree()
 
-#define _DL(PTR, VAR) Diff(PTR->left,  VAR)
-#define _DR(PTR, VAR) Diff(PTR->right, VAR)
-#define _CL(PTR)      CopyTree(PTR->left )
-#define _CR(PTR)      CopyTree(PTR->right)
+#define _DL(PTR, VAR) Diff((PTR)->left,  VAR)
+#define _DR(PTR, VAR) Diff((PTR)->right, VAR)
+#define _CL(PTR)      CopyTree((PTR)->left )
+#define _CR(PTR)      CopyTree((PTR)->right)
 
 // this is dsl for optimization functions
 
