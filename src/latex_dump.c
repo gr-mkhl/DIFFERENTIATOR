@@ -1,4 +1,4 @@
-#include <latex.h>
+#include "latex_dump.h"
 
 FILE* TEX_FILE = NULL;
 
@@ -47,11 +47,11 @@ void LatexExprTreeDump( expr_node_t* root )
 {
     assert(root);
 
-    TEX("\\[\n");
+    TEX("$$ ");
 
     ChooseLatexOrderType(root);
 
-    TEX("\n\\]\n");
+    TEX(" $$\n");
 
     return;
 }
@@ -94,7 +94,11 @@ void PrintLatexNodeInorder( expr_node_t* node )
     if (node->left != NULL)
     {
         TEX("{");
+        if (NodePriority(node) > NodePriority(node->left))
+            TEX("\\left(");
         ChooseLatexOrderType(node->left);
+        if (NodePriority(node) > NodePriority(node->left))
+            TEX("\\right)");
         TEX("}");
     }
 
@@ -124,7 +128,11 @@ void PrintLatexNodeInorder( expr_node_t* node )
     if (node->right != NULL)
     {
         TEX("{");
+        if (NodePriority(node) > NodePriority(node->right))
+            TEX("\\left(");
         ChooseLatexOrderType(node->right);
+        if (NodePriority(node) > NodePriority(node->right))
+            TEX("\\right)");
         TEX("}");
     }
 }
@@ -158,22 +166,59 @@ void PrintLatexNodePreorder( expr_node_t* node )
 
     if (node->left != NULL)
     {
-        TEX("{(");
+        TEX("{");
+        if (NodePriority(node) > NodePriority(node->left))
+            TEX("\\left(");
         ChooseLatexOrderType(node->left);
-        TEX(")}");
+        if (NodePriority(node) > NodePriority(node->left))
+            TEX("\\right)");
+        TEX("}");
     }
 
     if (node->right != NULL)
     {
-        TEX("{(");
+        TEX("{");
+        if (NodePriority(node) > NodePriority(node->right))
+            TEX("\\left(");
         ChooseLatexOrderType(node->right);
-        TEX(")}");
+        if (NodePriority(node) > NodePriority(node->right))
+            TEX("\\right)");
+        TEX("}");
     }
+
 }
 
 int NodePriority( expr_node_t* node )
 {
-    ;
+    switch (node->node_type)
+    {
+        case VAR:
+        case CNST:
+        case UOP:
+            return 5;
+        case OP:
+        {
+            switch (node->arg.op)
+            {
+                case ADD:
+                case SUB:
+                    return 1;
+                case MUL:
+                case DIV:
+                    return 2;
+                case POW:
+                case LOG:
+                    return 3;
+                default:
+                    fprintf(stderr, "wtf, incorrect type of op\n");
+                    assert(0);
+            }
+            break;
+        }
+        default:
+            fprintf(stderr, "wtf, incorrect type of op\n");
+            assert(0);
+    }
 }
 
 int EndTex()

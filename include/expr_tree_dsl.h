@@ -140,5 +140,34 @@ const static uop_f_dsl uop_f_dsl_arr[] =
 #define _CL(PTR)      CopyTree(PTR->left )
 #define _CR(PTR)      CopyTree(PTR->right)
 
+// this is dsl for optimization functions
+
+static inline int isleft( expr_node_t* node, double value )
+{
+    if (node->left->node_type == CNST && CompareDoubles(node->left->arg.cnst, value) == EQUAL)
+        return 1;
+    return 0;
+}
+
+static inline int isright( expr_node_t* node, double value )
+{
+    if (node->right->node_type == CNST && CompareDoubles(node->right->arg.cnst, value) == EQUAL)
+        return 1;
+    return 0;
+}
+
+static inline double retright( expr_node_t* node )
+{
+    if (node->right->node_type == CNST)
+        return node->right->arg.cnst;
+    return NAN;
+}
+
+static inline double retleft( expr_node_t* node )
+{
+    if (node->left->node_type == CNST)
+        return node->left->arg.cnst;
+    return NAN;
+}
 
 #endif

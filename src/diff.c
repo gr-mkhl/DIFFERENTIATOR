@@ -173,9 +173,12 @@ expr_node_t* FoldConsts( expr_node_t** node )
             return NULL;
         case OP:
         {
-            if (FoldConsts(&((*node)->left)) == NULL)
-                return NULL;
-            if (FoldConsts(&((*node)->right)) == NULL)
+            printf("left: {%p}\n", (*node)->left);
+            expr_node_t* temp_left = FoldConsts(&((*node)->left));
+            printf("right: {%p}\n", (*node)->right);
+            expr_node_t* temp_right = FoldConsts(&((*node)->right));
+
+            if (temp_left == NULL || temp_right == NULL)
                 return NULL;
 
             double new_value = CalcExprTree(*node, NULL, 0);
@@ -187,7 +190,6 @@ expr_node_t* FoldConsts( expr_node_t** node )
         {
             if (FoldConsts(&((*node)->right)) == NULL)
                 return NULL;
-
             double new_value = CalcExprTree(*node, NULL, 0);
             DeleteExprNode(*node);
             *node = _cnst(new_value);
@@ -201,18 +203,17 @@ expr_node_t* FoldConsts( expr_node_t** node )
     return NULL;
 }
 
-void DeleteNeutral( expr_node_t** node )
+void OpAndUopOptimizations( expr_node_t** node )
 {
     assert(node);
     assert(*node);
 
     if ((*node)->node_type == OP)
     {
-        if ((*node)->left != NULL)
-            if ((*node)->left->node_type == OP)
-                DeleteNeutral(&((*node)->left));
-        if ((*node)->right->node_type == OP)
-            DeleteNeutral(&((*node)->right));
+        if ((*node)->left->node_type == OP || (*node)->left->node_type == UOP)
+            OpAndUopOptimizations(&((*node)->left));
+        if ((*node)->right->node_type == OP || (*node)->right->node_type == UOP)
+            OpAndUopOptimizations(&((*node)->right));
         switch ((*node)->arg.op)
         {
             case ADD:
@@ -222,6 +223,7 @@ void DeleteNeutral( expr_node_t** node )
             case MUL:
             case DIV:
             case POW:
+                FoldTurnToCnst(node);
                 CheckAndDeleteNumberOneNeutral(node);
                 return;
             default:
@@ -262,23 +264,47 @@ void CheckAndDeleteNumberOneNeutral( expr_node_t** node )
     {
         expr_node_t* temp = NULL;
 
-        if ((*node)->left->node_type == CNST &&
-            CompareDoubles((*node)->left->arg.cnst, 1) == EQUAL &&
-            (*node)->arg.op == MUL)
+        if (isleft(*node, 1) && (*node)->arg.op == MUL)
         {
             temp = CopyTree((*node)->right);
         }
-        else if ((*node)->right->node_type == CNST &&
-                CompareDoubles((*node)->right->arg.cnst, 1) == EQUAL)
+        else if (isright(*node, 1))
         {
             temp = CopyTree((*node)->left);
         }
         else
             return;
 
-        DeleteExprNode((*node));
+        DeleteExprNode(*node);
         *node = temp;
     }
     return;
 }
 
+void FoldTurnToCnst( expr_node_t** node )
+{
+    if ((*node)->node_type == OP)
+    {
+        expr_node_t* temp = NULL;
+
+        if ((isleft(*node, 0) && (*node)->arg.op != LOG) ||
+            (isright(*node, 1)  && (*node)->arg.op == LOG))
+        {
+            printf("{%p}\n", *node);
+            temp = _cnst(0);
+        }
+        else if (((*node)->arg.op == LOG &&
+            CompareDoubles(retleft(*node), retright(*node)) == EQUAL) ||
+            ((*node)->arg.op == POW && isleft(*node, 1)))
+        {
+            printf("[%p]\n", *node);
+            temp = _cnst(1);
+        }
+        else
+            return;
+
+        DeleteExprNode(*node);
+        *node = temp;
+    }
+    return;
+}

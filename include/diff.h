@@ -9,7 +9,8 @@
 expr_node_t* Diff( expr_node_t* root, int var );
 
 expr_node_t* FoldConsts( expr_node_t** node );
-void DeleteNeutral( expr_node_t** node );
+void FoldTurnToCnst( expr_node_t** node );
+void OpAndUopOptimizations( expr_node_t** node );
 void CheckAndDeleteNumberZeroNeutral( expr_node_t** node );
 void CheckAndDeleteNumberOneNeutral( expr_node_t** node );
 #endif
