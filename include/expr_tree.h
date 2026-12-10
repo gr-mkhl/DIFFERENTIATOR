@@ -9,7 +9,6 @@
 #include <tools.h>
 #include <log.h>
 
-#define ARR_LEN(array) ((sizeof(array)) / (sizeof(array[0])))
 
 enum type_t
 {
@@ -48,6 +47,10 @@ enum var_name
     Y = 1,
     Z = 2
 };
+
+extern const char* op_name_string[];
+extern const char* uop_name_string[];
+extern const char* var_name_string[];
 
 union arg_value
 {

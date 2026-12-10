@@ -2,8 +2,33 @@
 
 FILE* TEX_FILE = NULL;
 
+const char* uop_tex_name_string[] =
+{
+    [SIN] = "\\sin",
+    [COS] = "\\cos",
+    [TG]  = "\\tan",
+    [CTG] = "\\cot",
+    [ARCSIN] = "\\arcsin",
+    [ARCCOS] = "\\arccos",
+    [ARCTG]  = "\\arctan",
+    [ARCCTG] = "\\arccot",
+    [LN]  = "\\ln"
+};
+
+const char* op_tex_name_string[] =
+{
+    [ADD] = "+",
+    [SUB] = "-",
+    [MUL] = "\\cdot",
+    [DIV] = "\\frac",
+    [POW] = "^",
+    [LOG] = "\\log_"
+};
+
 int StartTex()
 {
+    system("rm -rf logs/tex; mkdir -p logs/tex");
+
     TEX_FILE = fopen(TEX_FILENAME, "w");
     if (TEX_FILE == NULL)
         return 1;
@@ -24,52 +49,167 @@ void LatexExprTreeDump( expr_node_t* root )
 
     TEX("\\[\n");
 
-    //PrintLatexNode(root);
-    TEX("X + Y");
+    ChooseLatexOrderType(root);
+
     TEX("\n\\]\n");
 
     return;
 }
 
-// void PrintLatexNode( expr_node_t* node )
-// {
-//     switch(node->node_type)
-//     {
-//         case CNST:
-//             fprintf(file, "(%lg", node->arg.cnst);
-//             ON_LOG(LOG("const: %lg", node->arg.cnst))
-//             break;
-//         case VAR:
-//             fprintf(file, "(%s", var_name_string[node->arg.var]);
-//             ON_LOG(LOG("var: %d", node->arg.var))
-//             break;
-//         case OP:
-//             fprintf(file, "(%s", op_name_string[node->arg.op]);
-//             ON_LOG(LOG("operation: %d", node->arg.op))
-//             break;
-//         case UOP:
-//             fprintf(file, "(%s", uop_name_string[node->arg.uop]);
-//             ON_LOG(LOG("unary operation: %d", node->arg.uop))
-//             break;
-//         default:
-//             fprintf(stderr, "wtf, incorrect type of node arg\n");
-//             assert(0);
-//     }
-//
-//     if (node->left != NULL)
-//         FPrintExprTree(node->left, file);
-//     if (node->right != NULL)
-//         FPrintExprTree(node->right, file);
-//
-//     fprintf(file, ")");
-// }
+void ChooseLatexOrderType( expr_node_t* node )
+{
+    assert(node);
+
+    switch(node->node_type)
+    {
+        case CNST:
+        case VAR:
+            PrintLatexNodeInorder(node);
+            break;
+        case UOP:
+            PrintLatexNodePreorder(node);
+            break;
+        case OP:
+            switch(node->arg.op)
+            {
+                case LOG:
+                case DIV:
+                    PrintLatexNodePreorder(node);
+                    break;
+                default:
+                    PrintLatexNodeInorder(node);
+                    break;
+            }
+            break;
+        default:
+            fprintf(stderr, "wtf, incorrect type of node arg\n");
+            assert(0);
+    }
+}
+
+void PrintLatexNodeInorder( expr_node_t* node )
+{
+    assert(node);
+
+    if (node->left != NULL)
+    {
+        TEX("{");
+        ChooseLatexOrderType(node->left);
+        TEX("}");
+    }
+
+    switch(node->node_type)
+    {
+        case CNST:
+            TEX("%lg", node->arg.cnst);
+            ON_LOG(LOG("const: %lg", node->arg.cnst))
+            break;
+        case VAR:
+            TEX("%s", var_name_string[node->arg.var]);
+            ON_LOG(LOG("var: %d", node->arg.var))
+            break;
+        case OP:
+            TEX("%s", op_tex_name_string[node->arg.op]);
+            ON_LOG(LOG("operation: %d", node->arg.op))
+            break;
+        case UOP:
+            TEX("%s", uop_tex_name_string[node->arg.uop]);
+            ON_LOG(LOG("unary operation: %d", node->arg.uop))
+            break;
+        default:
+            fprintf(stderr, "wtf, incorrect type of node arg\n");
+            assert(0);
+    }
+
+    if (node->right != NULL)
+    {
+        TEX("{");
+        ChooseLatexOrderType(node->right);
+        TEX("}");
+    }
+}
+
+void PrintLatexNodePreorder( expr_node_t* node )
+{
+    assert(node);
+
+    switch(node->node_type)
+    {
+        case CNST:
+            TEX("%lg", node->arg.cnst);
+            ON_LOG(LOG("const: %lg", node->arg.cnst))
+            break;
+        case VAR:
+            TEX("%s", var_name_string[node->arg.var]);
+            ON_LOG(LOG("var: %d", node->arg.var))
+            break;
+        case OP:
+            TEX("%s", op_tex_name_string[node->arg.op]);
+            ON_LOG(LOG("operation: %d", node->arg.op))
+            break;
+        case UOP:
+            TEX("%s", uop_tex_name_string[node->arg.uop]);
+            ON_LOG(LOG("unary operation: %d", node->arg.uop))
+            break;
+        default:
+            fprintf(stderr, "wtf, incorrect type of node arg\n");
+            assert(0);
+    }
+
+    if (node->left != NULL)
+    {
+        TEX("{(");
+        ChooseLatexOrderType(node->left);
+        TEX(")}");
+    }
+
+    if (node->right != NULL)
+    {
+        TEX("{(");
+        ChooseLatexOrderType(node->right);
+        TEX(")}");
+    }
+}
+
+int NodePriority( expr_node_t* node )
+{
+    ;
+}
 
 int EndTex()
 {
     fprintf(TEX_FILE, "\\end{document}\n");
+
     if (fclose(TEX_FILE) != 0)
+    {
+        perror("fclose");
         return 1;
-    system("latexmk -pdf -interaction=nonstopmode " TEX_FILENAME " > " TEX_FILENAME ".log 2>&1");
+    }
+    else
+    {
+        char olddir[PATH_MAX];
+
+        if (getcwd(olddir, sizeof(olddir)) == NULL)
+        {
+            perror("getcwd");
+            return 1;
+        }
+
+        if (chdir("logs/tex") != 0)
+        {
+            perror("chdir");
+            return 1;
+        }
+
+        system("latexmk -pdf tree.tex > latexmk_console.log");
+
+        if (chdir(olddir) != 0)
+        {
+            perror("chdir back");
+            return 1;
+        }
+    }
+
     return 0;
 }
 

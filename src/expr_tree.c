@@ -1,15 +1,5 @@
-#include <expr_tree.h>
-#include <expr_tree_dsl.h>
-
-const char* op_name_string[] =
-{
-    [ADD] = "+",
-    [SUB] = "-",
-    [MUL] = "*",
-    [DIV] = "/",
-    [POW] = "^",
-    [LOG] = "log"
-};
+#include "expr_tree.h"
+#include "expr_tree_dsl.h"
 
 const char* uop_name_string[] =
 {
@@ -24,6 +14,15 @@ const char* uop_name_string[] =
     [LN]  = "ln"
 };
 
+const char* op_name_string[] =
+{
+    [ADD] = "+",
+    [SUB] = "-",
+    [MUL] = "*",
+    [DIV] = "/",
+    [POW] = "^",
+    [LOG] = "log"
+};
 
 const char* var_name_string[] =
 {
@@ -269,11 +268,7 @@ void SaveExprTree( expr_node_t* root, const char* filename )
 
 void FPrintExprTree( expr_node_t* node, FILE* file )
 {
-    if (node == NULL)
-    {
-        fprintf(file, "(null)");
-        return;
-    }
+    assert(node);
 
     switch(node->node_type)
     {

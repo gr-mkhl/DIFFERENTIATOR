@@ -19,6 +19,8 @@ struct file_data_t
     char filename[200];
 };
 
+#define ARR_LEN(array) ((sizeof(array)) / (sizeof(array[0])))
+
 void SetFileName( file_data_t* file, const char* filename );
 char* PrepareBuffer( file_data_t* file );
 int ReadFromFile( file_data_t* file );

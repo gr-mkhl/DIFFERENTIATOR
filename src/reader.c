@@ -41,8 +41,7 @@ int main( int argc, char** argv )
 
 //GRAMMAR
 
-// Grammar ::= Expression'$'
-//
+// Grammar ::= Expression '$'
 // Expression ::= MulDiv {['+','-'] MulDiv}*
 // MulDiv ::= Pow { ['*', '/'] Pow}*
 // Pow ::= Parentheses {'^' Parentheses}*
