@@ -71,7 +71,7 @@ struct expr_node_t
 expr_node_t* NewExprNode( type_t new_node_type, arg_value new_value, expr_node_t* new_left, expr_node_t* new_right );
 expr_node_t* CopyTree( expr_node_t* node );
 
-double CalcExprTree( expr_node_t* node, double* var_arr, size_t num_of_var );
+double CalcExprTree( expr_node_t* node, double* var_arr, size_t var_arr_size );
 void DeleteExprNode( expr_node_t* node );
 
 void SaveExprTree  ( expr_node_t* root, const char* filename );
@@ -82,5 +82,8 @@ expr_node_t* LoadExprNode( const char** buffer   );
 
 int DumpExprNode( expr_node_t* node, size_t rank, FILE* file );
 void GraphDumpExprTree( expr_node_t* root );
+
+void MakeOneVarExprTree( expr_node_t** node, var_name var,
+                         double* var_arr, size_t var_arr_size );
 
 #endif

@@ -63,7 +63,8 @@ void CleanBuffer()
     return;
 }
 
-#define EPS 1E-5
+#define EPS 1E-8
+
 int CompareDoubles( const double a, const double b )
 {
     if (isnan(a) == 1 || isnan(b) == 1)
@@ -80,4 +81,16 @@ int CompareDoubles( const double a, const double b )
 int IsZero( const double a )
 {
     return CompareDoubles(a, 0) == EQUAL;
+}
+
+unsigned int factorial( unsigned int n )
+{
+    unsigned int i = 1;
+
+    for (unsigned int j = 1; j <= n; j++)
+    {
+        i *= j;
+    }
+
+    return i;
 }

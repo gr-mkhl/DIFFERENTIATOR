@@ -7,67 +7,67 @@ expr_node_t* Diff( expr_node_t* node, int var )
     switch(node->node_type)
     {
         case CNST:
-            return _cnst(0);
+            return _CNST(0);
         case VAR:
             if (node->arg.var == var)
-                return _cnst(1);
+                return _CNST(1);
             else
-                return _cnst(0);
+                return _CNST(0);
         case OP:
             switch (node->arg.op)
             {
                 case ADD:
-                    return _add(_DL(node, var), _DR(node, var));
+                    return _ADD(_DL(node, var), _DR(node, var));
                 case SUB:
-                    return _sub(_DL(node, var), _DR(node, var));
+                    return _SUB(_DL(node, var), _DR(node, var));
                 case MUL:
-                    return  _add(
-                                 _mul(_DL(node, var), _CR(node)),
-                                 _mul(_DR(node, var), _CL(node))
+                    return  _ADD(
+                                 _MUL(_DL(node, var), _CR(node)),
+                                 _MUL(_DR(node, var), _CL(node))
                                 );
                 case DIV:
-                    return _div(
-                                _sub(
-                                     _mul(_DL(node, var), _CR(node)),
-                                     _mul(_DR(node, var), _CL(node))
+                    return _DIV(
+                                _SUB(
+                                     _MUL(_DL(node, var), _CR(node)),
+                                     _MUL(_DR(node, var), _CL(node))
                                     ),
-                                _mul(_CR(node), _CR(node))
+                                _MUL(_CR(node), _CR(node))
                                );
                 case POW:
-                    return _mul(
-                                _pow(
-                                     _e(),
-                                     _mul(
+                    return _MUL(
+                                _POW(
+                                     _E(),
+                                     _MUL(
                                           _CR(node),
-                                          _log(_e(), _CL(node))
+                                          _LOG(_E(), _CL(node))
                                          )
                                     ),
-                                _add(
-                                        _mul(
+                                _ADD(
+                                        _MUL(
                                                 _DR(node, var),
-                                                _log(_e(), _CL(node))
+                                                _LOG(_E(), _CL(node))
                                             ),
-                                        _mul(
-                                                 _div(_CL(node), _CR(node)),
+                                        _MUL(
+                                                 _DIV(_CL(node), _CR(node)),
                                                 _DR(node, var)
                                             )
                                     )
                                );
                 case LOG:
-                    return _div(
-                                _sub(
-                                        _mul(
-                                                _div(_DR(node, var), _CR(node)),
-                                                _log(_e(), _CL(node))
+                    return _DIV(
+                                _SUB(
+                                        _MUL(
+                                                _DIV(_DR(node, var), _CR(node)),
+                                                _LOG(_E(), _CL(node))
                                             ),
-                                        _mul(
-                                                _div(_DL(node, var), _CL(node)),
-                                                _log(_e(), _CR(node))
+                                        _MUL(
+                                                _DIV(_DL(node, var), _CL(node)),
+                                                _LOG(_E(), _CR(node))
                                             )
                                     ),
-                                _mul(
-                                        _log(_e(), _CL(node)),
-                                        _log(_e(), _CL(node))
+                                _MUL(
+                                        _LOG(_E(), _CL(node)),
+                                        _LOG(_E(), _CL(node))
                                     )
                                );
                 default:
@@ -80,68 +80,68 @@ expr_node_t* Diff( expr_node_t* node, int var )
             switch (node->arg.uop)
             {
                 case SIN:
-                    return _mul(
-                                    _cos(_CR(node)),
+                    return _MUL(
+                                    _COS(_CR(node)),
                                     _DR(node, var)
                                );
                 case COS:
-                    return _mul(
-                                    _cnst(-1),
-                                    _mul(
-                                            _sin(_CR(node)),
+                    return _MUL(
+                                    _CNST(-1),
+                                    _MUL(
+                                            _SIN(_CR(node)),
                                             _DR(node, var)
                                         )
                                );
                 case TG:
-                    return _div(
+                    return _DIV(
                                     _DR(node, var),
-                                    _mul(_cos(_CR(node)), _cos(_CR(node)))
+                                    _MUL(_COS(_CR(node)), _COS(_CR(node)))
                                );
                 case CTG:
-                    return _div(
-                                    _mul(_cnst(-1),_DR(node, var)),
-                                    _mul(_sin(_CR(node)), _sin(_CR(node)))
+                    return _DIV(
+                                    _MUL(_CNST(-1),_DR(node, var)),
+                                    _MUL(_SIN(_CR(node)), _SIN(_CR(node)))
                                );
                 case ARCSIN:
-                    return _div(
+                    return _DIV(
                                     _DR(node, var),
-                                    _pow(
-                                            _sub(
-                                                    _cnst(1),
-                                                    _mul(_CR(node), _CR(node))
+                                    _POW(
+                                            _SUB(
+                                                    _CNST(1),
+                                                    _MUL(_CR(node), _CR(node))
                                                 ),
-                                            _cnst(0.5)
+                                            _CNST(0.5)
                                         )
                                );
                 case ARCCOS:
-                    return _div(
-                                    _mul(_cnst(-1), _DR(node, var)),
-                                    _pow(
-                                            _sub(
-                                                    _cnst(1),
-                                                    _mul(_CR(node), _CR(node))
+                    return _DIV(
+                                    _MUL(_CNST(-1), _DR(node, var)),
+                                    _POW(
+                                            _SUB(
+                                                    _CNST(1),
+                                                    _MUL(_CR(node), _CR(node))
                                                 ),
-                                            _cnst(0.5)
+                                            _CNST(0.5)
                                         )
                                );
                 case ARCTG:
-                    return _div(
+                    return _DIV(
                                     _DR(node, var),
-                                    _add(
-                                            _cnst(1),
-                                            _mul(_CR(node), _CR(node))
+                                    _ADD(
+                                            _CNST(1),
+                                            _MUL(_CR(node), _CR(node))
                                         )
                                );
                 case ARCCTG:
-                    return _div(
-                                    _mul(_cnst(-1), _DR(node, var)),
-                                    _add(
-                                            _cnst(1),
-                                            _mul(_CR(node), _CR(node))
+                    return _DIV(
+                                    _MUL(_CNST(-1), _DR(node, var)),
+                                    _ADD(
+                                            _CNST(1),
+                                            _MUL(_CR(node), _CR(node))
                                         )
                                );
                 case LN:
-                    return _div(
+                    return _DIV(
                                 _DR(node, var),
                                 _CR(node)
                                );
@@ -183,7 +183,7 @@ expr_node_t* FoldConsts( expr_node_t** node )
 
             double new_value = CalcExprTree(*node, NULL, 0);
             DeleteExprNode(*node);
-            *node = _cnst(new_value);
+            *node = _CNST(new_value);
             return *node;
         }
         case UOP:
@@ -192,7 +192,7 @@ expr_node_t* FoldConsts( expr_node_t** node )
                 return NULL;
             double new_value = CalcExprTree(*node, NULL, 0);
             DeleteExprNode(*node);
-            *node = _cnst(new_value);
+            *node = _CNST(new_value);
             return *node;
         }
         default:
@@ -290,15 +290,15 @@ void OptimiseLog( expr_node_t** node )
 
     if (isright(*node, 1))
     {
-        temp = _cnst(0);
+        temp = _CNST(0);
     }
     else if (CompareDoubles(retleft(*node), retright(*node)) == EQUAL)
     {
-        temp = _cnst(1);
+        temp = _CNST(1);
     }
-    else if (isleft(*node, EXP))
+    else if (isleft(*node, M_E))
     {
-        temp = _ln(_CR(*node));
+        temp = _LN(_CR(*node));
     }
     else
         return;
@@ -308,6 +308,7 @@ void OptimiseLog( expr_node_t** node )
 
     return;
 }
+
 void FoldTurnToCnst( expr_node_t** node )
 {
     if ((*node)->node_type == OP)
@@ -317,11 +318,11 @@ void FoldTurnToCnst( expr_node_t** node )
         if  (isleft(*node, 0) ||
             (isright(*node, 0) && (*node)->arg.op == MUL))
         {
-            temp = _cnst(0);
+            temp = _CNST(0);
         }
         else if (isleft(*node, 0) && (*node)->arg.op == POW)
         {
-            temp = _cnst(1);
+            temp = _CNST(1);
         }
         else
             return;

@@ -25,7 +25,7 @@ const char* op_tex_name_string[] =
     [LOG] = "\\log_"
 };
 
-int StartTex()
+int STARTTEX()
 {
     system("rm -rf logs/tex; mkdir -p logs/tex");
 
@@ -36,6 +36,7 @@ int StartTex()
     TEX("\\documentclass[12pt]{article}\n"
         "\\usepackage[utf8]{inputenc}\n"
         "\\usepackage[T2A]{fontenc}\n"
+        "\\usepackage[margin=1.5cm]{geometry}\n"
         "\\usepackage[russian]{babel}\n"
         "\\begin{document}\n");
 
@@ -43,6 +44,7 @@ int StartTex()
     return 0;
 }
 
+//че-нить придумать с этим
 void LatexExprTreeDump( expr_node_t* root )
 {
     assert(root);
@@ -55,6 +57,16 @@ void LatexExprTreeDump( expr_node_t* root )
 
     return;
 }
+
+void LatexDumpExprTree( expr_node_t* root )
+{
+    assert(root);
+
+    ChooseLatexOrderType(root);
+
+    return;
+}
+
 
 void ChooseLatexOrderType( expr_node_t* node )
 {
@@ -222,9 +234,9 @@ int NodePriority( expr_node_t* node )
     }
 }
 
-int EndTex()
+int ENDTEX()
 {
-    fprintf(TEX_FILE, "\\end{document}\n");
+    TEX("\n\\end{document}\n");
 
     if (fclose(TEX_FILE) != 0)
     {
@@ -257,5 +269,104 @@ int EndTex()
     }
 
     return 0;
+}
+
+void LatexTaylorDump( expr_node_t* root, var_name var, unsigned int decay_degree,
+                      double* var_arr, size_t var_arr_size )
+{
+    assert(root);
+    assert(var_arr);
+
+    char point_str[32] = {};
+
+    if (IsZero(var_arr[var]))
+        snprintf(point_str, 31, "%s", var_name_string[var]);
+    else
+        snprintf(point_str, 31, "(%s - %lg)", var_name_string[var], var_arr[var]);
+
+
+    TEX("Разложим функцию ");
+    LatexFunction(root, var_arr, var_arr_size);
+    TEX("в ряд Тейлора по переменной %s в окрестности %s = %lg, при ", var_name_string[var], var_name_string[var], var_arr[var]);
+    for (size_t i = 0; i < var_arr_size; i++)
+    {
+        if (i != (size_t)var)
+        {
+            TEX("%s = %lg", var_name_string[i], var_arr[i]);
+
+            if (i != var_arr_size - 1)
+                TEX(", ");
+        }
+    }
+    TEX(" до $o(%s^%u).$\n ", point_str, decay_degree);
+    TEX("Давайте сначала превратим нашу функцию ");
+    LatexFunction(root, var_arr, var_arr_size);
+    TEX("в функцию от одной переменной %s"
+        ", подставив значения остальных переменных.",
+        var_name_string[var]);
+    MakeOneVarExprTree(&root, var, var_arr, var_arr_size);
+    TEX("Получилась функция от одной переменной:$ f(%s) = ", var_name_string[var]);
+    LatexDumpExprTree(root);
+    TEX(".$\n\n");
+    TEX("Теперь, когда мы сделали все подготовительные работы,"
+        " давайте наконец разложим эту функцию в окрестности %s = %lg"
+        " по формуле Тейлора по определению:\n\n", var_name_string[var] , var_arr[var]);
+    TEX("$ f(%s) = %lg ", var_name_string[var], CalcExprTree(root, var_arr, var_arr_size));
+
+    for (unsigned i = 1; i < decay_degree; i++)
+    {
+        double coeff = TaylorCoeff(root, var, i, var_arr, var_arr_size);
+
+        char power[14] = {};
+        if (i == 1)
+            snprintf(power, 13, " ");
+        else
+            snprintf(power, 13, "^%u ", i);
+
+        TEX("%c %lg \\cdot %s%s",
+            ((coeff >= 0) ? '+' : '-'), fabs(coeff), point_str, power);
+    }
+    TEX("+ o(%s^%u).$\n ", point_str, decay_degree);
+
+}
+
+void LatexFunction( expr_node_t* root, double* var_arr, size_t var_arr_size )
+{
+    assert(root);
+    assert(var_arr);
+
+    TEX("f(");
+    for (size_t i = 0; i < var_arr_size; i++)
+    {
+        TEX("%s", var_name_string[i]);
+
+        if (i != var_arr_size - 1)
+            TEX(", ");
+    }
+    TEX(") = $");
+    LatexDumpExprTree(root);
+    TEX("$ ");
+}
+
+double TaylorCoeff( expr_node_t* root, var_name var, unsigned decay_degree,
+                    double* var_arr, size_t var_arr_size )
+{
+    assert(root);
+    assert(var_arr);
+
+    expr_node_t* result = CopyTree(root);
+
+    for (unsigned i = 0; i < decay_degree; i++)
+    {
+        expr_node_t* temp = result;
+        result = Diff(result, var);
+        DeleteExprNode(temp);
+    }
+
+    double coeff = CalcExprTree(result, var_arr, var_arr_size) / factorial(decay_degree);
+
+    DeleteExprNode(result);
+
+    return coeff;
 }
 

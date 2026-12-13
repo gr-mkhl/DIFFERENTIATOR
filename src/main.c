@@ -4,27 +4,16 @@ int main ()
 {
     ON_LOG(STARTLOG())
 
-    double var_val[] = {[X] = 2, [Y] = 3, [Z] = 3};
+    double var_val[] = {[X] = 3, [Y] = 1, [Z] = 3};
 
-    expr_node_t* root = _div(_log(_var(X), _cnst(3)), _sub(_pow(_arctg(_add(_var(X), _cnst(3))), _cnst(2)), _var(Y)));
+    expr_node_t* root = _LN(_ADD(_VAR(Y), _VAR(X)));
+    STARTTEX();
     GraphDumpExprTree(root);
-    expr_node_t* diff = Diff(root, X);
-    GraphDumpExprTree(diff);
-    StartTex();
-    LatexExprTreeDump(root);
-    for (size_t i = 0; i < 5; i++)
-    {
-        LatexExprTreeDump(diff);
-        FoldConsts(&diff);
-        OpAndUopOptimizations(&diff);
-        GraphDumpExprTree(diff);
-    }
-    EndTex();
-    printf("expression value: %lg\n", CalcExprTree(root, var_val, sizeof(var_val) / sizeof(var_val[0])));
-    SaveExprTree(root, "root.txt");
-    DeleteExprNode(root);
-    DeleteExprNode(diff);
 
+    LatexTaylorDump(root, Z, 5, var_val, ARR_LEN(var_val));
+    ENDTEX();
     ON_LOG(ENDLOG())
+
+    DeleteExprNode(root);
     return 0;
 }

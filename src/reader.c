@@ -73,9 +73,9 @@ expr_node_t* GetMulDiv( const char* str, int* pos )
         expr_node_t* val2 = GetPower(str, pos);
 
         if (op == '*')
-            val = _mul(val, val2);
+            val = _MUL(val, val2);
         else
-            val = _div(val, val2);
+            val = _DIV(val, val2);
 
     }
 
@@ -92,7 +92,7 @@ expr_node_t* GetPower( const char* str, int* pos )
 
         expr_node_t* val2 = GetParentheses(str, pos);
 
-        val = _pow(val, val2);
+        val = _POW(val, val2);
     }
 
     return val;
@@ -110,9 +110,9 @@ expr_node_t* GetExpression( const char* str, int* pos )
         expr_node_t* val2 = GetMulDiv(str, pos);
 
         if (op == '+')
-            val = _add(val, val2);
+            val = _ADD(val, val2);
         else
-            val = _sub(val, val2);
+            val = _SUB(val, val2);
 
     }
 
@@ -134,7 +134,7 @@ expr_node_t* GetNumber( const char* str, int* pos )
     if (read_symb == 0)
         SyntaxError(str, *pos, NULL);
 
-    return _cnst(val);
+    return _CNST(val);
 }
 
 expr_node_t* GetParentheses( const char* str, int* pos)

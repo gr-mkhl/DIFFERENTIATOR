@@ -29,5 +29,6 @@ void CleanBuffer();
 enum SIGNS {UNDEF = -67, LESS = -1, EQUAL = 0, MORE = 1};
 int CompareDoubles( const double a, const double b );
 int IsZero( const double a );
+unsigned int factorial( unsigned int n );
 
 #endif

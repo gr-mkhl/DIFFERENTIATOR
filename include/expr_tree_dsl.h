@@ -1,104 +1,101 @@
 #ifndef _EXPR_TREE_DSL_H_
 #define _EXPR_TREE_DSL_H_
 
-#define PI  3.141565359
-#define EXP 2.718281828
-
 // this is dsl for NewExprNode()
 
-static inline expr_node_t* _cnst( double arg )
+static inline expr_node_t* _CNST( double arg )
 {
     return NewExprNode(CNST, {.cnst = arg}, NULL, NULL);
 }
 
-static inline expr_node_t* _e()
+static inline expr_node_t* _E()
 {
-    return NewExprNode(CNST, {.cnst = EXP}, NULL, NULL);
+    return NewExprNode(CNST, {.cnst = M_E}, NULL, NULL);
 }
 
-static inline expr_node_t* _pi()
+static inline expr_node_t* _PI()
 {
-    return NewExprNode(CNST, {.cnst = PI}, NULL, NULL);
+    return NewExprNode(CNST, {.cnst = M_PI}, NULL, NULL);
 }
 
-static inline expr_node_t* _var( var_name arg )
+static inline expr_node_t* _VAR( var_name arg )
 {
     return NewExprNode(VAR, {.var = arg}, NULL, NULL);
 }
 
-static inline expr_node_t* _add( expr_node_t* left, expr_node_t* right )
+static inline expr_node_t* _ADD( expr_node_t* left, expr_node_t* right )
 {
     return NewExprNode(OP, {.op = ADD}, left, right);
 }
 
 
-static inline expr_node_t* _sub( expr_node_t* left, expr_node_t* right )
+static inline expr_node_t* _SUB( expr_node_t* left, expr_node_t* right )
 {
     return NewExprNode(OP, {.op = SUB}, left, right);
 }
 
-static inline expr_node_t* _mul( expr_node_t* left, expr_node_t* right )
+static inline expr_node_t* _MUL( expr_node_t* left, expr_node_t* right )
 {
     return NewExprNode(OP, {.op = MUL}, left, right);
 }
 
 
-static inline expr_node_t* _div( expr_node_t* left, expr_node_t* right )
+static inline expr_node_t* _DIV( expr_node_t* left, expr_node_t* right )
 {
     return NewExprNode(OP, {.op = DIV}, left, right);
 }
 
-static inline expr_node_t* _pow( expr_node_t* left, expr_node_t* right )
+static inline expr_node_t* _POW( expr_node_t* left, expr_node_t* right )
 {
     return NewExprNode(OP, {.op = POW}, left, right);
 }
 
-static inline expr_node_t* _log( expr_node_t* left, expr_node_t* right )
+static inline expr_node_t* _LOG( expr_node_t* left, expr_node_t* right )
 {
     return NewExprNode(OP, {.op = LOG}, left, right);
 }
 
-static inline expr_node_t* _sin( expr_node_t* right )
+static inline expr_node_t* _SIN( expr_node_t* right )
 {
     return NewExprNode(UOP, {.uop = SIN}, NULL, right);
 }
 
-static inline expr_node_t* _cos( expr_node_t* right )
+static inline expr_node_t* _COS( expr_node_t* right )
 {
     return NewExprNode(UOP, {.uop = COS}, NULL, right);
 }
 
-static inline expr_node_t* _tg( expr_node_t* right )
+static inline expr_node_t* _TG( expr_node_t* right )
 {
     return NewExprNode(UOP, {.uop = TG}, NULL, right);
 }
 
-static inline expr_node_t* _ctg( expr_node_t* right )
+static inline expr_node_t* _CTG( expr_node_t* right )
 {
     return NewExprNode(UOP, {.uop = CTG}, NULL, right);
 }
 
-static inline expr_node_t* _arcsin( expr_node_t* right )
+static inline expr_node_t* _ARCSIN( expr_node_t* right )
 {
     return NewExprNode(UOP, {.uop = ARCSIN}, NULL, right);
 }
 
-static inline expr_node_t* _arccos( expr_node_t* right )
+static inline expr_node_t* _ARCCOS( expr_node_t* right )
 {
     return NewExprNode(UOP, {.uop = ARCCOS}, NULL, right);
 }
 
-static inline expr_node_t* _arctg( expr_node_t* right )
+static inline expr_node_t* _ARCTG( expr_node_t* right )
 {
     return NewExprNode(UOP, {.uop = ARCTG}, NULL, right);
 }
 
-static inline expr_node_t* _arcctg( expr_node_t* right )
+static inline expr_node_t* _ARCCTG( expr_node_t* right )
 {
     return NewExprNode(UOP, {.uop = ARCCTG}, NULL, right);
 }
 
-static inline expr_node_t* _ln( expr_node_t* right )
+static inline expr_node_t* _LN( expr_node_t* right )
 {
     return NewExprNode(UOP, {.uop = LN}, NULL, right);
 }
@@ -111,25 +108,25 @@ typedef expr_node_t* (*uop_f_dsl) (expr_node_t*);
 
 const static op_f_dsl op_f_dsl_arr[] =
 {
-    [ADD] = _add,
-    [SUB] = _sub,
-    [MUL] = _mul,
-    [DIV] = _div,
-    [POW] = _pow,
-    [LOG] = _log
+    [ADD] = _ADD,
+    [SUB] = _SUB,
+    [MUL] = _MUL,
+    [DIV] = _DIV,
+    [POW] = _POW,
+    [LOG] = _LOG
 };
 
 const static uop_f_dsl uop_f_dsl_arr[] =
 {
-    [SIN] = _sin,
-    [COS] = _cos,
-    [TG]  = _tg,
-    [CTG] = _ctg,
-    [ARCSIN] = _arcsin,
-    [ARCCOS] = _arccos,
-    [ARCTG]  = _arctg,
-    [ARCCTG] = _arcctg,
-    [LN]  = _ln
+    [SIN] = _SIN,
+    [COS] = _COS,
+    [TG]  = _TG,
+    [CTG] = _CTG,
+    [ARCSIN] = _ARCSIN,
+    [ARCCOS] = _ARCCOS,
+    [ARCTG]  = _ARCTG,
+    [ARCCTG] = _ARCCTG,
+    [LN]  = _LN
 };
 
 

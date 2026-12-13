@@ -159,17 +159,46 @@ int DumpExprNode( expr_node_t* node, size_t rank, FILE* file )
     return 1;
 }
 
-double CalcExprTree( expr_node_t* node, double* var_arr, size_t num_of_var )
+void MakeOneVarExprTree( expr_node_t** node, var_name var,
+                         double* var_arr, size_t var_arr_size )
 {
     assert(node);
+    assert(*node);
+    assert(var_arr);
+
+    if ((*node)->left  != NULL)
+        MakeOneVarExprTree(&((*node)->left),  var, var_arr, var_arr_size);
+    if ((*node)->right != NULL)
+        MakeOneVarExprTree(&((*node)->right), var, var_arr, var_arr_size);
+
+    if ((*node)->node_type == VAR && (*node)->arg.var != var)
+    {
+        if ((*node)->arg.var >= var_arr_size)
+        {
+            fprintf(stderr, "incorrect variable\n");
+            assert(0);
+        }
+        else
+        {
+            expr_node_t* temp = _CNST(var_arr[(*node)->arg.var]);
+            DeleteExprNode(*node);
+            *node = temp;
+        }
+    }
+}
+
+double CalcExprTree( expr_node_t* node, double* var_arr, size_t var_arr_size )
+{
+    assert(node);
+    assert(var_arr);
 
     double val_left = NAN;
     double val_right = NAN;
 
     if (node->left != NULL)
-        val_left  = CalcExprTree(node->left, var_arr, num_of_var);
+        val_left  = CalcExprTree(node->left, var_arr, var_arr_size);
     if (node->right != NULL)
-        val_right = CalcExprTree(node->right, var_arr, num_of_var);
+        val_right = CalcExprTree(node->right, var_arr, var_arr_size);
 
     switch (node->node_type)
     {
@@ -178,7 +207,7 @@ double CalcExprTree( expr_node_t* node, double* var_arr, size_t num_of_var )
             return node->arg.cnst;
 
         case VAR:
-            if (node->arg.var >= num_of_var)
+            if (node->arg.var >= var_arr_size)
             {
                 fprintf(stderr, "incorrect variable\n");
                 assert(0);
@@ -223,7 +252,7 @@ double CalcExprTree( expr_node_t* node, double* var_arr, size_t num_of_var )
                 case ARCTG:
                     return atan(val_right);
                 case ARCCTG:
-                    return PI / 2 - asin(val_right);
+                    return M_PI / 2 - asin(val_right);
                 case LN:
                     return log(val_right);
                 default:
@@ -356,7 +385,7 @@ expr_node_t* LoadExprNode( const char** buffer )
     {
         if (strcmp(temp, var_name_string[i]) == 0)
         {
-            current = _var((var_name)i);
+            current = _VAR((var_name)i);
             break;
         }
     }
@@ -380,7 +409,7 @@ expr_node_t* LoadExprNode( const char** buffer )
     }
 
     if (current == NULL)
-        current = _cnst(atof(temp));
+        current = _CNST(atof(temp));
     //==================================================
 
     if (**buffer == '(')
