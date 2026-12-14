@@ -6,11 +6,11 @@ int main ()
 
     double var_val[] = {[x] = 3, [y] = 1, [z] = 3};
 
-    expr_node_t* root = _LN(_ADD(_VAR(y), _MUL(_CNST(2), _VAR(x))));
+    expr_node_t* root = _POW(_VAR(x), _DIV(_CNST(1), _VAR(x)));
     STARTTEX();
     GraphDumpExprTree(root);
     DiffLongDump(root, x);
-    LatexTaylorDump(root, z, 5, var_val, ARR_LEN(var_val));
+    LatexTaylorDump(root, x, 2, var_val, ARR_LEN(var_val));
 
     ENDTEX();
     ON_LOG(ENDLOG())

@@ -160,7 +160,27 @@ expr_node_t* Diff( expr_node_t* node, int var )
     return NULL;
 }
 
-expr_node_t* FoldConsts( expr_node_t** node )
+int MaxOptimisation( expr_node_t** node )
+{
+    int flag = 0;
+
+    int prev_opts = 0;
+    int opts = 0;
+
+    while (!flag)
+    {
+        FoldConsts(node, &opts);
+        OpAndUopOptimizations(node, &opts);
+        if (opts == prev_opts)
+            flag = 1;
+        else
+            prev_opts = opts;
+    }
+
+    return opts;
+}
+
+expr_node_t* FoldConsts( expr_node_t** node, int* opt_counter )
 {
     assert(node);
     assert(*node);
@@ -173,10 +193,9 @@ expr_node_t* FoldConsts( expr_node_t** node )
             return NULL;
         case OP:
         {
-            printf("left: {%p}\n", (*node)->left);
-            expr_node_t* temp_left = FoldConsts(&((*node)->left));
-            printf("right: {%p}\n", (*node)->right);
-            expr_node_t* temp_right = FoldConsts(&((*node)->right));
+            expr_node_t* temp_left = FoldConsts(&((*node)->left), opt_counter);
+
+            expr_node_t* temp_right = FoldConsts(&((*node)->right), opt_counter);
 
             if (temp_left == NULL || temp_right == NULL)
                 return NULL;
@@ -184,15 +203,17 @@ expr_node_t* FoldConsts( expr_node_t** node )
             double new_value = CalcExprTree(*node, NULL, 0);
             DeleteExprNode(*node);
             *node = _CNST(new_value);
+            (*opt_counter)++;
             return *node;
         }
         case UOP:
         {
-            if (FoldConsts(&((*node)->right)) == NULL)
+            if (FoldConsts(&((*node)->right), opt_counter) == NULL)
                 return NULL;
             double new_value = CalcExprTree(*node, NULL, 0);
             DeleteExprNode(*node);
             *node = _CNST(new_value);
+            (*opt_counter)++;
             return *node;
         }
         default:
@@ -203,7 +224,7 @@ expr_node_t* FoldConsts( expr_node_t** node )
     return NULL;
 }
 
-void OpAndUopOptimizations( expr_node_t** node )
+void OpAndUopOptimizations( expr_node_t** node, int* opt_counter )
 {
     assert(node);
     assert(*node);
@@ -211,23 +232,23 @@ void OpAndUopOptimizations( expr_node_t** node )
     if ((*node)->node_type == OP)
     {
         if ((*node)->left->node_type == OP  || (*node)->left->node_type  == UOP)
-            OpAndUopOptimizations(&((*node)->left));
+            OpAndUopOptimizations(&((*node)->left), opt_counter);
         if ((*node)->right->node_type == OP || (*node)->right->node_type == UOP)
-            OpAndUopOptimizations(&((*node)->right));
+            OpAndUopOptimizations(&((*node)->right), opt_counter);
         switch ((*node)->arg.op)
         {
             case ADD:
             case SUB:
-                CheckAndDeleteNumberZeroNeutral(node);
+                CheckAndDeleteNumberZeroNeutral(node, opt_counter);
                 return;
             case MUL:
             case DIV:
             case POW:
-                FoldTurnToCnst(node);
-                CheckAndDeleteNumberOneNeutral(node);
+                FoldTurnToCnst(node, opt_counter);
+                CheckAndDeleteNumberOneNeutral(node, opt_counter);
                 return;
             case LOG:
-                OptimiseLog(node);
+                OptimiseLog(node, opt_counter);
                 return;
             default:
                 return;
@@ -235,7 +256,7 @@ void OpAndUopOptimizations( expr_node_t** node )
     }
 }
 
-void CheckAndDeleteNumberZeroNeutral( expr_node_t** node )
+void CheckAndDeleteNumberZeroNeutral( expr_node_t** node, int* opt_counter )
 {
     if ((*node)->node_type == OP)
     {
@@ -257,11 +278,12 @@ void CheckAndDeleteNumberZeroNeutral( expr_node_t** node )
 
         DeleteExprNode((*node));
         *node = temp;
+        (*opt_counter)++;
     }
     return;
 }
 
-void CheckAndDeleteNumberOneNeutral( expr_node_t** node )
+void CheckAndDeleteNumberOneNeutral( expr_node_t** node, int* opt_counter )
 {
     if ((*node)->node_type == OP)
     {
@@ -280,11 +302,12 @@ void CheckAndDeleteNumberOneNeutral( expr_node_t** node )
 
         DeleteExprNode(*node);
         *node = temp;
+        (*opt_counter)++;
     }
     return;
 }
 
-void OptimiseLog( expr_node_t** node )
+void OptimiseLog( expr_node_t** node, int* opt_counter )
 {
     expr_node_t* temp = NULL;
 
@@ -305,11 +328,12 @@ void OptimiseLog( expr_node_t** node )
 
     DeleteExprNode(*node);
     *node = temp;
+    (*opt_counter)++;
 
     return;
 }
 
-void FoldTurnToCnst( expr_node_t** node )
+void FoldTurnToCnst( expr_node_t** node, int* opt_counter )
 {
     if ((*node)->node_type == OP)
     {
@@ -329,6 +353,7 @@ void FoldTurnToCnst( expr_node_t** node )
 
         DeleteExprNode(*node);
         *node = temp;
+        (opt_counter)++;
     }
     return;
 }

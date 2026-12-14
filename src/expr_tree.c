@@ -190,7 +190,6 @@ void MakeOneVarExprTree( expr_node_t** node, var_name var,
 double CalcExprTree( expr_node_t* node, double* var_arr, size_t var_arr_size )
 {
     assert(node);
-    assert(var_arr);
 
     double val_left = NAN;
     double val_right = NAN;

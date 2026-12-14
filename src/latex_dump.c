@@ -117,7 +117,10 @@ void PrintLatexNodeInorder( expr_node_t* node )
     switch(node->node_type)
     {
         case CNST:
-            TEX("%lg", node->arg.cnst);
+            if (CompareDoubles(node->arg.cnst, M_E) == EQUAL)
+                TEX("e");
+            else
+                TEX("%lg", node->arg.cnst);
             ON_LOG(LOG("const: %lg", node->arg.cnst))
             break;
         case VAR:
@@ -156,7 +159,10 @@ void PrintLatexNodePreorder( expr_node_t* node )
     switch(node->node_type)
     {
         case CNST:
-            TEX("%lg", node->arg.cnst);
+            if (CompareDoubles(node->arg.cnst, M_E) == EQUAL)
+                TEX("e");
+            else
+                TEX("%lg", node->arg.cnst);
             ON_LOG(LOG("const: %lg", node->arg.cnst))
             break;
         case VAR:
@@ -386,6 +392,7 @@ void DiffLongDump( expr_node_t* node, var_name var )
     TEX("\\right)");
     TEX(" = ");
     expr_node_t* temp_diff_tree = Diff(node, var);
+    MaxOptimisation(&temp_diff_tree);
     LatexDumpExprTree(temp_diff_tree);
     DeleteExprNode(temp_diff_tree);
     TEX("$$");
