@@ -26,9 +26,9 @@ const char* op_name_string[] =
 
 const char* var_name_string[] =
 {
-    [X] = "X",
-    [Y] = "Y",
-    [Z] = "Z"
+    [x] = "x",
+    [y] = "y",
+    [z] = "z"
 };
 
 expr_node_t* NewExprNode( type_t new_node_type, arg_value new_value, expr_node_t* new_left, expr_node_t* new_right )

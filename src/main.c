@@ -4,13 +4,14 @@ int main ()
 {
     ON_LOG(STARTLOG())
 
-    double var_val[] = {[X] = 3, [Y] = 1, [Z] = 3};
+    double var_val[] = {[x] = 3, [y] = 1, [z] = 3};
 
-    expr_node_t* root = _LN(_ADD(_VAR(Y), _VAR(X)));
+    expr_node_t* root = _LN(_ADD(_VAR(y), _MUL(_CNST(2), _VAR(x))));
     STARTTEX();
     GraphDumpExprTree(root);
+    DiffLongDump(root, x);
+    LatexTaylorDump(root, z, 5, var_val, ARR_LEN(var_val));
 
-    LatexTaylorDump(root, Z, 5, var_val, ARR_LEN(var_val));
     ENDTEX();
     ON_LOG(ENDLOG())
 

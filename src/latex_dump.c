@@ -311,22 +311,24 @@ void LatexTaylorDump( expr_node_t* root, var_name var, unsigned int decay_degree
     TEX("Теперь, когда мы сделали все подготовительные работы,"
         " давайте наконец разложим эту функцию в окрестности %s = %lg"
         " по формуле Тейлора по определению:\n\n", var_name_string[var] , var_arr[var]);
-    TEX("$ f(%s) = %lg ", var_name_string[var], CalcExprTree(root, var_arr, var_arr_size));
+    TEX("$$ f(%s) = %lg ", var_name_string[var], CalcExprTree(root, var_arr, var_arr_size));
 
     for (unsigned i = 1; i < decay_degree; i++)
     {
         double coeff = TaylorCoeff(root, var, i, var_arr, var_arr_size);
+        if (!IsZero(coeff))
+        {
+            char power[14] = {};
+            if (i == 1)
+                snprintf(power, 13, " ");
+            else
+                snprintf(power, 13, "^%u ", i);
 
-        char power[14] = {};
-        if (i == 1)
-            snprintf(power, 13, " ");
-        else
-            snprintf(power, 13, "^%u ", i);
-
-        TEX("%c %lg \\cdot %s%s",
-            ((coeff >= 0) ? '+' : '-'), fabs(coeff), point_str, power);
+            TEX("%c %lg \\cdot %s%s",
+                ((coeff >= 0) ? '+' : '-'), fabs(coeff), point_str, power);
+        }
     }
-    TEX("+ o(%s^%u).$\n ", point_str, decay_degree);
+    TEX("+ o(%s^%u)$$\n ", point_str, decay_degree);
 
 }
 
@@ -370,3 +372,21 @@ double TaylorCoeff( expr_node_t* root, var_name var, unsigned decay_degree,
     return coeff;
 }
 
+void DiffLongDump( expr_node_t* node, var_name var )
+{
+    assert(node);
+
+    if (node->left != NULL)
+        DiffLongDump(node->left,  var);
+    if (node->right != NULL)
+        DiffLongDump(node->right, var);
+
+    TEX("$$ \\frac{\\mathrm{d}}{\\mathrm{d%s}}\\left(", var_name_string[var]);
+    LatexDumpExprTree(node);
+    TEX("\\right)");
+    TEX(" = ");
+    expr_node_t* temp_diff_tree = Diff(node, var);
+    LatexDumpExprTree(temp_diff_tree);
+    DeleteExprNode(temp_diff_tree);
+    TEX("$$");
+}

@@ -43,9 +43,9 @@ enum type_of_uop
 
 enum var_name
 {
-    X = 0,
-    Y = 1,
-    Z = 2
+    x = 0,
+    y = 1,
+    z = 2
 };
 
 extern const char* op_name_string[];

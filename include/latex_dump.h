@@ -26,6 +26,7 @@ void LatexTaylorDump( expr_node_t* root, var_name var, unsigned int decay_degree
 void LatexFunction( expr_node_t* root, double* var_arr, size_t var_arr_size );
 double TaylorCoeff( expr_node_t* root, var_name var, unsigned decay_degree,
                     double* var_arr, size_t var_arr_size );
+void DiffLongDump( expr_node_t* node, var_name var );
 
 int ENDTEX();
 
