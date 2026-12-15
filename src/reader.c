@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <ctype.h>
 #include <math.h>
 #include <stdnoreturn.h>
 
@@ -7,11 +8,13 @@
 #include "expr_tree_dsl.h"
 
 expr_node_t* GetNumber( const char* str, int* pos );
+expr_node_t* GetVariable( const char* str, int* pos );
 expr_node_t* GetGrammar( const char* str, int* pos );
 expr_node_t* GetExpression( const char* str, int* pos );
 expr_node_t* GetMulDiv( const char* str, int* pos );
 expr_node_t* GetParentheses( const char* str, int* pos );
 expr_node_t* GetPower( const char* str, int* pos );
+expr_node_t* GetUnaryFunction( const char* str, int* pos );
 [[noreturn]] void SyntaxError( const char* str, const int pos, expr_node_t* root );
 
 int main( int argc, char** argv )
@@ -44,17 +47,17 @@ int main( int argc, char** argv )
 // Expression ::= MulDiv {['+','-'] MulDiv}*
 // MulDiv ::= Pow { ['*', '/'] Pow}*
 // Pow ::= Parentheses {'^' Parentheses}*
-// Parentheses ::= '(' Expression ')' | Number
+// Parentheses ::= '(' Expression ')' | UnaryFunctions | Number | Variable
 // Number ::= ['0'-'9']+
+// Variable ::= ['x'-'z'] | ['X' - 'Z']
+// UnaryFunctions ::= ["sin", "cos", "tg", "ctg", "arcsin", "arccos", "arctg", "arcctg", "ln"] Parentheses
 
 expr_node_t* GetGrammar( const char* str, int* pos )
 {
     expr_node_t* val = GetExpression(str, pos);
 
     if (str[*pos] != '$')
-    {
         SyntaxError(str, *pos, val);
-    }
 
     (*pos)++;
     return val;
@@ -136,7 +139,32 @@ expr_node_t* GetNumber( const char* str, int* pos )
     return _CNST(val);
 }
 
-expr_node_t* GetParentheses( const char* str, int* pos)
+expr_node_t* GetVariable( const char* str, int* pos )
+{
+    expr_node_t* val = NULL;
+
+    if (str[*pos] == 'x' || str[*pos] == 'X')
+    {
+        (*pos)++;
+        val = _VAR(x);
+    }
+    else if (str[*pos] == 'y' || str[*pos] == 'Y')
+    {
+        (*pos)++;
+        val = _VAR(y);
+    }
+    else if (str[*pos] == 'z' || str[*pos] == 'Z')
+    {
+        (*pos)++;
+        val = _VAR(z);
+    }
+    else
+        SyntaxError(str, *pos, val);
+
+    return val;
+}
+
+expr_node_t* GetParentheses( const char* str, int* pos )
 {
     if (str[*pos] == '(')
     {
@@ -148,8 +176,68 @@ expr_node_t* GetParentheses( const char* str, int* pos)
         (*pos)++;
         return val;
     }
-    else
+    else if (isdigit(str[*pos]))
         return GetNumber(str, pos);
+    else if (('x' <= str[*pos] && str[*pos] <= 'z') ||
+             ('X' <= str[*pos] && str[*pos] <= 'Z'))
+        return GetVariable(str, pos);
+    else
+        return GetUnaryFunction(str, pos);
+}
+
+expr_node_t* GetUnaryFunction( const char* str, int* pos )
+{
+    expr_node_t* val = NULL;
+
+    if (strstr(str, "sin"))
+    {
+        (*pos) += (int)strlen("sin");
+        val = _SIN(GetParentheses(str, pos));
+    }
+    else if (strstr(str, "cos"))
+    {
+        (*pos) += (int)strlen("cos");
+        val = _COS(GetParentheses(str, pos));
+    }
+    else if (strstr(str, "tg"))
+    {
+        (*pos) += (int)strlen("tg");
+        val = _TG(GetParentheses(str, pos));
+    }
+    else if (strstr(str, "ctg"))
+    {
+        (*pos) += (int)strlen("ctg");
+        val = _CTG(GetParentheses(str, pos));
+    }
+    else if (strstr(str, "arcsin"))
+    {
+        (*pos) += (int)strlen("arcsin");
+        val = _ARCSIN(GetParentheses(str, pos));
+    }
+    else if (strstr(str, "arccos"))
+    {
+        (*pos) += (int)strlen("arccos");
+        val = _ARCCOS(GetParentheses(str, pos));
+    }
+    else if (strstr(str, "arctg"))
+    {
+        (*pos) += (int)strlen("arctg");
+        val = _ARCTG(GetParentheses(str, pos));
+    }
+    else if (strstr(str, "arcctg"))
+    {
+        (*pos) += (int)strlen("arcctg");
+        val = _ARCCTG(GetParentheses(str, pos));
+    }
+    else if (strstr(str, "ln"))
+    {
+        (*pos) += (int)strlen("ln");
+        val = _LN(GetParentheses(str, pos));
+    }
+    else
+        SyntaxError(str, *pos, val);
+
+    return val;
 }
 
 [[noreturn]] void SyntaxError( const char* str, const int pos, expr_node_t* root )
@@ -159,7 +247,6 @@ expr_node_t* GetParentheses( const char* str, int* pos)
 
     if (root != NULL)
         DeleteExprNode(root);
-
     abort();
 }
 
