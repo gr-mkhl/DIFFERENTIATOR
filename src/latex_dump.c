@@ -479,3 +479,16 @@ void LatexRandomFunnyPhrase()
 
     TEX("\n%s\n", funny_phrases[phrase_id]);
 }
+
+void MakeExprFunnyTex( expression_t* expr )
+{
+    TEX("\\section{Дифференцирование}\n");
+    TEX("\n\n\nПример:\n\n\n"
+        "Рассмотрим дифференцирование функции: ");
+    LatexFunction(expr->root, expr->vars, 3);
+    TEX("\n\nДавайте есть слона по частям, а точнее брать производную поэтапно:\n\n");
+    DiffLongDump(expr->root, expr->diff_var);
+    TEX("\\section{Полином Тейлора}\n");
+    LatexTaylorDump(expr->root, expr->diff_var, (unsigned)(rand() % 3) + 3, expr->vars, 3);
+    TEX("\n\n");
+}

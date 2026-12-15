@@ -48,20 +48,17 @@ expr_node_t* Diff( expr_node_t* node, int var )
                     {
                         return _MUL(
                                     _POW(
-                                        _E(),
-                                        _MUL(
-                                            _CR(node),
-                                            _LOG(_E(), _CL(node))
-                                            )
+                                            _CL(node),
+                                            _CR(node)
                                         ),
                                     _ADD(
                                             _MUL(
                                                     _DR(node, var),
-                                                    _LOG(_E(), _CL(node))
+                                                    _LN(_CL(node))
                                                 ),
                                             _MUL(
-                                                    _DIV(_CL(node), _CR(node)),
-                                                    _DR(node, var)
+                                                    _DIV(_DL(node, var), _CL(node)),
+                                                    _CR(node)
                                                 )
                                         )
                                     );
@@ -184,7 +181,9 @@ int MaxOptimisation( expr_node_t** node )
     while (!flag)
     {
         FoldConsts(node, &opts);
+        GraphDumpExprTree(*node);
         OpAndUopOptimizations(node, &opts);
+        GraphDumpExprTree(*node);
         if (opts == prev_opts)
             flag = 1;
         else
@@ -277,8 +276,7 @@ void CheckAndDeleteNumberZeroNeutral( expr_node_t** node, int* opt_counter )
         expr_node_t* temp = NULL;
 
         if ((*node)->left->node_type == CNST &&
-            CompareDoubles((*node)->left->arg.cnst, 0) == EQUAL &&
-            (*node)->arg.op == MUL)
+            CompareDoubles((*node)->left->arg.cnst, 0) == EQUAL)
         {
             temp = CopyTree((*node)->right);
         }
@@ -369,5 +367,6 @@ void FoldTurnToCnst( expr_node_t** node, int* opt_counter )
         *node = temp;
         (opt_counter)++;
     }
+
     return;
 }

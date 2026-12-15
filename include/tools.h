@@ -15,7 +15,9 @@ struct file_data_t
     int file_stream;
     long file_size;
     ssize_t text_size;
+    size_t num_of_strings;
     char* buffer;
+    char** index;
     char filename[200];
 };
 
@@ -24,6 +26,8 @@ struct file_data_t
 void SetFileName( file_data_t* file, const char* filename );
 char* PrepareBuffer( file_data_t* file );
 int ReadFromFile( file_data_t* file );
+size_t CountStrings( file_data_t* file );
+void SplitStrings( file_data_t* file );
 void CleanBuffer();
 
 enum SIGNS {UNDEF = -67, LESS = -1, EQUAL = 0, MORE = 1};

@@ -54,6 +54,54 @@ int ReadFromFile( file_data_t* file )
     return 0;
 }
 
+size_t CountStrings( file_data_t* file )
+{
+    assert(file);
+    assert(file->buffer);
+
+    char* buffer_ptr = file->buffer;
+
+    size_t i = 0, n_strings = 0;
+
+    while (buffer_ptr[i] != '\0')
+    {
+        if (buffer_ptr[i] == '\n')
+        {
+            buffer_ptr[i] = '\0';
+            n_strings++;
+        }
+        i++;
+    }
+    file->num_of_strings = n_strings;
+
+    return n_strings;
+}
+
+void SplitStrings( file_data_t* file )
+{
+    assert(file);
+
+    char** index_ptr = (char**)calloc(file->num_of_strings, sizeof(char*));
+    assert(index_ptr);
+
+    index_ptr[0] = file->buffer;
+    char* buffer_ptr = file->buffer;
+    size_t n_strings = file->num_of_strings;
+
+    size_t str_index = 1;
+    size_t i = 0;
+    while (str_index < n_strings)
+    {
+        if (buffer_ptr[i] == '\0')
+            index_ptr[str_index++] = &buffer_ptr[i + 1];
+        i++;
+    }
+
+    file->index = index_ptr;
+
+    return;
+}
+
 void CleanBuffer()
 {
     int n = 0;

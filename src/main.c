@@ -2,20 +2,28 @@
 
 int main()
 {
-    ON_LOG(STARTLOG())
+    //ON_LOG(STARTLOG())
 
-    double var_val[] = {[x] = 3, [y] = 1, [z] = 3};
+    expression_t examples[] =
+    {
+        {"y^2/(x^3+y)$", {[x] = 2, [y] = 3.5}, y},
+        {"x^y+3*x*y$", {[x] = 3, [y] = 4}, y},
+        {"ln(1+X)$", {[x] = 0}, x}
+    };
 
-    expr_node_t* root = _POW(_ADD(_MUL(_CNST(2), _VAR(x)), _VAR(y)), _CNST(3));
     STARTTEX();
+
     LatexHeader();
-    GraphDumpExprTree(root);
-    DiffLongDump(root, x);
-    LatexTaylorDump(root, x, 4, var_val, ARR_LEN(var_val));
+
+    for (size_t i = 0; i < ARR_LEN(examples); i++)
+    {
+        BuildExprTree(&examples[i]);
+        MakeExprFunnyTex(&examples[i]);
+    }
 
     ENDTEX();
-    ON_LOG(ENDLOG())
 
-    DeleteExprNode(root);
+    //ON_LOG(ENDLOG())
+
     return 0;
 }

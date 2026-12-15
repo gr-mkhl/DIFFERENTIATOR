@@ -28,7 +28,8 @@ double TaylorCoeff( expr_node_t* root, var_name var, unsigned decay_degree,
                     double* var_arr, size_t var_arr_size );
 void DiffLongDump( expr_node_t* node, var_name var );
 void LatexRandomFunnyPhrase();
-void LatexHeader( );
+void LatexHeader();
+void MakeExprFunnyTex( expression_t* expr );
 int ENDTEX();
 
 #endif
