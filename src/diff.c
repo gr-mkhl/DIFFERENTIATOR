@@ -34,25 +34,39 @@ expr_node_t* Diff( expr_node_t* node, int var )
                                 _MUL(_CR(node), _CR(node))
                                );
                 case POW:
-                    return _MUL(
-                                _POW(
-                                     _E(),
-                                     _MUL(
-                                          _CR(node),
-                                          _LOG(_E(), _CL(node))
-                                         )
-                                    ),
-                                _ADD(
+                    if (node->right->node_type == CNST)
+                    {
+                        return _MUL(
                                         _MUL(
-                                                _DR(node, var),
-                                                _LOG(_E(), _CL(node))
+                                                _CR(node),
+                                                _DL(node, var)
                                             ),
+                                        _POW(_CL(node), _SUB(_CR(node), _CNST(1)))
+                                    );
+                    }
+                    else
+                    {
+                        return _MUL(
+                                    _POW(
+                                        _E(),
                                         _MUL(
-                                                 _DIV(_CL(node), _CR(node)),
-                                                _DR(node, var)
+                                            _CR(node),
+                                            _LOG(_E(), _CL(node))
                                             )
-                                    )
-                               );
+                                        ),
+                                    _ADD(
+                                            _MUL(
+                                                    _DR(node, var),
+                                                    _LOG(_E(), _CL(node))
+                                                ),
+                                            _MUL(
+                                                    _DIV(_CL(node), _CR(node)),
+                                                    _DR(node, var)
+                                                )
+                                        )
+                                    );
+                    }
+
                 case LOG:
                     return _DIV(
                                 _SUB(

@@ -1,16 +1,17 @@
 #include <main.h>
 
-int main ()
+int main()
 {
     ON_LOG(STARTLOG())
 
     double var_val[] = {[x] = 3, [y] = 1, [z] = 3};
 
-    expr_node_t* root = _POW(_VAR(x), _DIV(_CNST(1), _VAR(x)));
+    expr_node_t* root = _POW(_ADD(_MUL(_CNST(2), _VAR(x)), _VAR(y)), _CNST(3));
     STARTTEX();
+    LatexHeader();
     GraphDumpExprTree(root);
     DiffLongDump(root, x);
-    LatexTaylorDump(root, x, 2, var_val, ARR_LEN(var_val));
+    LatexTaylorDump(root, x, 4, var_val, ARR_LEN(var_val));
 
     ENDTEX();
     ON_LOG(ENDLOG())

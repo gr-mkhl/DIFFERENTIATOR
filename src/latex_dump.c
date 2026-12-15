@@ -25,6 +25,20 @@ const char* op_tex_name_string[] =
     [LOG] = "\\log_"
 };
 
+const char* funny_phrases[] =
+{
+    "Несложно заметить, что\n",
+    "Также известно, что\n",
+    "Воспользуемся общеизвестным фактом\n",
+    "Оставим читателю как упражнение доказать, что \n",
+    "Совершенно очевидно (по крайней мере для автора), что\n",
+    "По соображениям интуиции и чистой симметрии получаем, что\n",
+    "Вопреки здравому смыслу, но согласно курсу математического анализа\n",
+    "Из общих соображений размерности следует, что\n",
+    "Не буду утомлять читателя выкладками, положим за истину что,\n",
+    "Вполне углядывается следующая закономерность\n"
+};
+
 int STARTTEX()
 {
     system("rm -rf logs/tex; mkdir -p logs/tex");
@@ -40,10 +54,45 @@ int STARTTEX()
         "\\usepackage[russian]{babel}\n"
         "\\begin{document}\n");
 
-
     return 0;
 }
 
+void LatexHeader( )
+{
+    TEX("\\begin{titlepage}\n"
+        "\\centering\n"
+        "\\vspace*{1cm}\n"
+        "\\textbf{Московский физико-технический институт}\\\\\n"
+        "(национальный исследовательский университет)\\\\\n"
+        "Физтех-школа радиотехники и компьютерных технологий\n\n"
+        "\\vspace{4cm}\n"
+        "{\\Large \\bfseries Лабораторная работа № 6.7\\par}\n"
+        "\\vspace{0.5cm}\n"
+    "{\\huge \\bfseries Исследование дифференцирования страшных крокодилов\\par}\n"
+    "\\vspace{4cm}\n"
+    "\\begin{flushright}\n"
+        "\\large\n"
+        "\\textbf{Выполнил:} \\\\\n"
+        "студент группы Б01-611 \\\\\n"
+        "Грищенко М.П. \\\\\n"
+    "\\end{flushright}\n"
+    "\\vfill\n"
+    "Долгопрудный, 2026 г.\n"
+    "\\end{titlepage}\n"
+    "\\newpage\n");
+
+    TEX("Прежде чем перейти к непосредственному рассмотрению вопроса, "
+        "представляется целесообразным сделать несколько предварительных замечаний общего характера. "
+        "В данной методичке будем рассматривать дифференцирование различных функций"
+        " Заранее будем необоснованно предполагать, что эта функция,"
+        " определённая, вообще говоря, на некотором открытом множестве"
+        " имеет все частные производные первого порядка, которые непрерывны на этом множестве, "
+        "мы, тем не менее, не будем спешить с выводами, и, следует, впрочем, оговориться, "
+        "что изложенные далее соображения носят сугубо предварительный характер"
+        " и не претендуют на исчерпывающую полноту\n"
+        "Итак, начнем разбор.\n\n");
+
+}
 //че-нить придумать с этим
 void LatexExprTreeDump( expr_node_t* root )
 {
@@ -291,7 +340,7 @@ void LatexTaylorDump( expr_node_t* root, var_name var, unsigned int decay_degree
         snprintf(point_str, 31, "(%s - %lg)", var_name_string[var], var_arr[var]);
 
 
-    TEX("Разложим функцию ");
+    TEX("Рассмотрим как задачу разложение функции ");
     LatexFunction(root, var_arr, var_arr_size);
     TEX("в ряд Тейлора по переменной %s в окрестности %s = %lg, при ", var_name_string[var], var_name_string[var], var_arr[var]);
     for (size_t i = 0; i < var_arr_size; i++)
@@ -304,21 +353,42 @@ void LatexTaylorDump( expr_node_t* root, var_name var, unsigned int decay_degree
                 TEX(", ");
         }
     }
-    TEX(" до $o(%s^%u).$\n ", point_str, decay_degree);
+    TEX(" до $o(%s^%u).$\n\n", point_str, decay_degree);
     TEX("Давайте сначала превратим нашу функцию ");
     LatexFunction(root, var_arr, var_arr_size);
     TEX("в функцию от одной переменной %s"
         ", подставив значения остальных переменных.",
         var_name_string[var]);
     MakeOneVarExprTree(&root, var, var_arr, var_arr_size);
-    TEX("Получилась функция от одной переменной:$ f(%s) = ", var_name_string[var]);
+    TEX("Получилась функция от одной переменной:\n$$ f(%s) = ", var_name_string[var]);
     LatexDumpExprTree(root);
-    TEX(".$\n\n");
+    if (MaxOptimisation(&root) != 0)
+    {
+        TEX("= $$\n$$ = ");
+        LatexDumpExprTree(root);
+    }
+    TEX(".$$\n\n");
     TEX("Теперь, когда мы сделали все подготовительные работы,"
         " давайте наконец разложим эту функцию в окрестности %s = %lg"
         " по формуле Тейлора по определению:\n\n", var_name_string[var] , var_arr[var]);
-    TEX("$$ f(%s) = %lg ", var_name_string[var], CalcExprTree(root, var_arr, var_arr_size));
 
+    TEX("$$ f(%s = %lg) = %lg$$\n", var_name_string[var], var_arr[var], CalcExprTree(root, var_arr, var_arr_size));
+    for (unsigned i = 1; i < decay_degree; i++)
+    {
+        char power[14] = {};
+        if (i == 1)
+            snprintf(power, 13, " ");
+        else
+            snprintf(power, 13, "^%u ", i);
+        TEX("$$ \\frac{\\mathrm{d%s}}{\\mathrm{d%s%s}}\\left(",
+            power, var_name_string[var], power);
+        LatexDumpExprTree(root);
+        TEX("\\right)(%s = %lg) = %lg $$\n", var_name_string[var], var_arr[var], TaylorCoeff(root, var, i, var_arr, var_arr_size));
+    }
+
+
+    TEX("\nТеперь, когда мы посчитали все необходимые производные, можно наконец привести конечную формулу:\n");
+    TEX("$$ f(%s) = %lg ", var_name_string[var], CalcExprTree(root, var_arr, var_arr_size));
     for (unsigned i = 1; i < decay_degree; i++)
     {
         double coeff = TaylorCoeff(root, var, i, var_arr, var_arr_size);
@@ -386,14 +456,26 @@ void DiffLongDump( expr_node_t* node, var_name var )
         DiffLongDump(node->left,  var);
     if (node->right != NULL)
         DiffLongDump(node->right, var);
-
+    LatexRandomFunnyPhrase();
     TEX("$$ \\frac{\\mathrm{d}}{\\mathrm{d%s}}\\left(", var_name_string[var]);
     LatexDumpExprTree(node);
-    TEX("\\right)");
-    TEX(" = ");
+    TEX("\\right) = ");
     expr_node_t* temp_diff_tree = Diff(node, var);
-    MaxOptimisation(&temp_diff_tree);
     LatexDumpExprTree(temp_diff_tree);
+
+    if (MaxOptimisation(&temp_diff_tree) != 0)
+    {
+        TEX("= $$\n$$ = ");
+        LatexDumpExprTree(temp_diff_tree);
+    }
+    TEX("$$\n");
+
     DeleteExprNode(temp_diff_tree);
-    TEX("$$");
+}
+
+void LatexRandomFunnyPhrase()
+{
+    size_t phrase_id = (size_t)rand() % ARR_LEN(funny_phrases);
+
+    TEX("\n%s\n", funny_phrases[phrase_id]);
 }

@@ -12,7 +12,6 @@ expr_node_t* GetExpression( const char* str, int* pos );
 expr_node_t* GetMulDiv( const char* str, int* pos );
 expr_node_t* GetParentheses( const char* str, int* pos );
 expr_node_t* GetPower( const char* str, int* pos );
-
 [[noreturn]] void SyntaxError( const char* str, const int pos, expr_node_t* root );
 
 int main( int argc, char** argv )
